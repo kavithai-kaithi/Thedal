@@ -192,6 +192,8 @@ export default function Profile() {
             current_education: currentEducation,
             education_level: educationLevel,
             profile_image_url: avatar,
+            email: user.email || '',
+            preferred_course: preferredCourse,
           };
 
           const { data: savedProfile, error } = await supabase.from('student_profiles').upsert(profileData, { onConflict: 'user_id' }).select('id').single();

@@ -42,6 +42,7 @@ export default function Login() {
         try {
           await supabase.from('student_profiles').insert({
             id: data.user.id,
+            user_id: data.user.id,
             email: data.user.email,
             first_name: data.user.email.split('@')[0],
             last_name: 'Student',
@@ -170,6 +171,7 @@ export default function Login() {
           try {
             await supabase.from('student_profiles').insert({
               id: signUpData.user.id,
+              user_id: signUpData.user.id,
               email: cleanEmail,
               first_name: cleanEmail.split('@')[0],
               last_name: 'Student',

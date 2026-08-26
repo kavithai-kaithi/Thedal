@@ -75,6 +75,7 @@ CREATE TABLE IF NOT EXISTS student_profiles (
     user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
     first_name VARCHAR(100) NOT NULL,
     last_name VARCHAR(100),
+    email VARCHAR(255),
     phone VARCHAR(20),
     date_of_birth DATE,
     gender VARCHAR(30),
@@ -87,6 +88,7 @@ CREATE TABLE IF NOT EXISTS student_profiles (
     education_level VARCHAR(100),
     preferred_state VARCHAR(100),
     preferred_city VARCHAR(100),
+    preferred_course VARCHAR(255),
     bio TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
