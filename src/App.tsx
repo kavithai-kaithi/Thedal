@@ -16,7 +16,6 @@ import Recommendations from './pages/Recommendations';
 import Chat from './pages/Chat';
 import SearchHistory from './pages/SearchHistory';
 import Settings from './pages/Settings';
-import AdminLogin from './pages/AdminLogin';
 import Admin from './pages/Admin';
 import NotFound from './pages/NotFound';
 import StudentChatBot from './components/StudentChatBot';

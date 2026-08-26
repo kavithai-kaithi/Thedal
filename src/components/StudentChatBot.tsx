@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Send, Bot, Sparkles, GraduationCap, Compass, MessageSquareCode } from 'lucide-react';
+import { X, Send, Sparkles, Compass, MessageSquareCode } from 'lucide-react';
 import { getChatbotResponse, type ChatMessage } from '../lib/gemini';
 import { useCollegeStore } from '../lib/store';
 
