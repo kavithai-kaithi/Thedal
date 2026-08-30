@@ -6,7 +6,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 -- 2. Create tables
 CREATE TABLE IF NOT EXISTS colleges (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    college_code VARCHAR(50) UNIQUE,
+    college_code VARCHAR(100) UNIQUE,
     college_name VARCHAR(255) NOT NULL,
     college_type VARCHAR(50),
     ownership_type VARCHAR(50),
@@ -198,12 +198,15 @@ CREATE INDEX IF NOT EXISTS idx_student_profiles_user ON student_profiles(user_id
 CREATE INDEX IF NOT EXISTS idx_favorite_colleges_student ON favorite_colleges(student_id);
 CREATE INDEX IF NOT EXISTS idx_search_history_student ON search_history(student_id);
 CREATE INDEX IF NOT EXISTS idx_college_views_student ON college_views(student_id);
-
 -- 5. Enable RLS and add basic select policy
+ALTER TABLE colleges ALTER COLUMN college_code TYPE VARCHAR(100);
+
 ALTER TABLE colleges ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Anyone can view colleges" ON colleges;
 CREATE POLICY "Anyone can view colleges" ON colleges FOR SELECT USING (is_active = TRUE);
 
 ALTER TABLE college_locations ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Anyone can view locations" ON college_locations;
 CREATE POLICY "Anyone can view locations" ON college_locations FOR SELECT USING (TRUE);
 
 -- 6. Clean existing data before seeding
@@ -2277,6 +2280,1496 @@ INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_ur
 VALUES ('00000000-0000-0000-0000-000000000295', 11.746878, 79.002925, 'Kallakurichi region, Tamil Nadu', 'https://www.google.com/maps/search/?api=1&query=Adhiparasakthi%20Engineering%20College%20/%20regional%20institutions%2C%20Kallakurichi%2C%20Tamil%20Nadu', TRUE);
 
 -- ==========================================
+-- Seeding Arts & Science Colleges (75 colleges)
+-- =====================================================
+-- Seeding St. Joseph's College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000296', 'arts-tiruchirappalli-st-josephs-college-autonomous', 'St. Joseph''s College (Autonomous)', 'Arts & Science', 'Tiruchirappalli', 'Tiruchirappalli', 'Chatram Bus Stand Road, Teppakulam, Tiruchirappalli, Tamil Nadu 620002', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000296', 10.83, 78.69139, 'Tiruchirappalli', 'https://www.google.com/maps/search/?api=1&query=St.%20Joseph%27s%20College%20%28Autonomous%29%2C%20Chatram%20Bus%20Stand%20Road%2C%20Teppakulam%2C%20Tiruchirappalli%2C%20Tamil%20Nadu%20620002', TRUE);
+
+-- Seeding Government Arts and Science College, Perambalur
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000297', 'arts-perambalur-government-arts-and-science', 'Government Arts and Science College, Perambalur', 'Arts & Science', 'Perambalur', 'Perambalur', 'Thuraiyur Main Road, Kurumbalur, Perambalur, Tamil Nadu 621107', NULL, NULL, 'Bharathidasan University', 'https://salahlo.in/university/C-35876', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000297', 11.2412, 78.7845, 'Perambalur', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20and%20Science%20College%2C%20Perambalur%2C%20Thuraiyur%20Main%20Road%2C%20Kurumbalur%2C%20Perambalur%2C%20Tamil%20Nadu%20621107', TRUE);
+
+-- Seeding Thanthai Hans Roever College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000298', 'arts-perambalur-thanthai-hans-roever-college', 'Thanthai Hans Roever College (Autonomous)', 'Arts & Science', 'Perambalur', 'Perambalur', 'Elambalur Post, Perambalur, Tamil Nadu 621220', NULL, NULL, 'Bharathidasan University', 'https://bestcolleges.indiatoday.in/college-details/12/thanthai-hans-roever-college-autonomous', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000298', 11.2185, 78.8728, 'Perambalur', 'https://www.google.com/maps/search/?api=1&query=Thanthai%20Hans%20Roever%20College%20%28Autonomous%29%2C%20Elambalur%20Post%2C%20Perambalur%2C%20Tamil%20Nadu%20621220', TRUE);
+
+-- Seeding Dhanalakshmi Srinivasan College of Arts & Science for Women (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000299', 'arts-perambalur-dhanalakshmi-srinivasan-college-of', 'Dhanalakshmi Srinivasan College of Arts & Science for Women (Autonomous)', 'Arts & Science', 'Perambalur', 'Perambalur', 'Thuraiyur Main Road, Near New Bus Stand, Perambalur, Tamil Nadu 621212', NULL, NULL, 'Bharathidasan University', 'https://www.notopedia.com/college-details/3253/DHANALAKSHMI-SRINIVASAN-COLLEGE-OF-ARTS-&-SCIENCE-FOR-WOMEN', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000299', 11.2356, 78.8943, 'Perambalur', 'https://www.google.com/maps/search/?api=1&query=Dhanalakshmi%20Srinivasan%20College%20of%20Arts%20%26%20Science%20for%20Women%20%28Autonomous%29%2C%20Thuraiyur%20Main%20Road%2C%20Near%20New%20Bus%20Stand%2C%20Perambalur%2C%20Tamil%20Nadu%20621212', TRUE);
+
+-- Seeding Sri Saradha College for Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000300', 'arts-perambalur-sri-saradha-college-for', 'Sri Saradha College for Women', 'Arts & Science', 'Perambalur', 'Perambalur', 'Sri Saradha Nagar, NH-45 Trichy-Chennai Trunk Road, Siruvachur, Perambalur, Tamil Nadu 621113', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Perambalur/Sri-Saradha-Womens-College-Siruvachur/0431P431STD1200540_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Perambalur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000300', 11.2223, 78.8687, 'Perambalur', 'https://www.google.com/maps/search/?api=1&query=Sri%20Saradha%20College%20for%20Women%2C%20Sri%20Saradha%20Nagar%2C%20NH-45%20Trichy-Chennai%20Trunk%20Road%2C%20Siruvachur%2C%20Perambalur%2C%20Tamil%20Nadu%20621113', TRUE);
+
+-- Seeding Government Arts & Science College, Veppanthattai
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000301', 'arts-perambalur-government-arts-science-college', 'Government Arts & Science College, Veppanthattai', 'Arts & Science', 'Perambalur District', 'Perambalur', 'Attur Main Road, Veppanthattai, Perambalur District, Tamil Nadu 621116', NULL, NULL, 'Bharathidasan University', 'https://perambalur.nic.in/public-utility-category/educational-institutions/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000301', 11.3789, 78.9124, 'Perambalur District', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20%26%20Science%20College%2C%20Veppanthattai%2C%20Attur%20Main%20Road%2C%20Veppanthattai%2C%20Perambalur%20District%2C%20Tamil%20Nadu%20621116', TRUE);
+
+-- Seeding Annai Ayesha Arts And Science College For Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000302', 'arts-perambalur-annai-ayesha-arts-and', 'Annai Ayesha Arts And Science College For Women', 'Arts & Science', 'Perambalur District', 'Perambalur', 'Mettupalayam Road, Valikondapuram, Perambalur District, Tamil Nadu 621115', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Perambalur/Annai-Ayesha-Arts-And-Science-College-For-Women-Valikondapuram/9999P4328-4328-171204201645-T7L9_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Perambalur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000302', 11.2194, 78.8984, 'Perambalur District', 'https://www.google.com/maps/search/?api=1&query=Annai%20Ayesha%20Arts%20And%20Science%20College%20For%20Women%2C%20Mettupalayam%20Road%2C%20Valikondapuram%2C%20Perambalur%20District%2C%20Tamil%20Nadu%20621115', TRUE);
+
+-- Seeding Srinivasan College of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000303', 'arts-perambalur-srinivasan-college-of-arts', 'Srinivasan College of Arts and Science', 'Arts & Science', 'Perambalur', 'Perambalur', 'Thuraiyur Road, Perambalur, Tamil Nadu 621212', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000303', 11.23507, 78.87374, 'Perambalur', 'https://www.google.com/maps/search/?api=1&query=Srinivasan%20College%20of%20Arts%20and%20Science%2C%20Thuraiyur%20Road%2C%20Perambalur%2C%20Tamil%20Nadu%20621212', TRUE);
+
+-- Seeding Roever College of Arts and Science for Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000304', 'arts-perambalur-roever-college-of-arts', 'Roever College of Arts and Science for Women', 'Arts & Science', 'Perambalur', 'Perambalur', 'Roever Campus, Elambalur Road, Perambalur, Tamil Nadu 621220', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000304', 11.2283, 78.8817, 'Perambalur', 'https://www.google.com/maps/search/?api=1&query=Roever%20College%20of%20Arts%20and%20Science%20for%20Women%2C%20Roever%20Campus%2C%20Elambalur%20Road%2C%20Perambalur%2C%20Tamil%20Nadu%20621220', TRUE);
+
+-- Seeding Bishop Heber College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000305', 'arts-tiruchirappalli-bishop-heber-college-autonomous', 'Bishop Heber College (Autonomous)', 'Arts & Science', 'Tiruchirappalli', 'Tiruchirappalli', 'Vayalur Road, Puthur, Tiruchirappalli, Tamil Nadu 620017', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Trichy/Bishop-Heber-College-Puthur/0431P431STD1300134_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Trichy&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000305', 10.814695, 78.676026, 'Tiruchirappalli', 'https://www.google.com/maps/search/?api=1&query=Bishop%20Heber%20College%20%28Autonomous%29%2C%20Vayalur%20Road%2C%20Puthur%2C%20Tiruchirappalli%2C%20Tamil%20Nadu%20620017', TRUE);
+
+-- Seeding Jamal Mohamed College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000306', 'arts-tiruchirappalli-jamal-mohamed-college-autonomous', 'Jamal Mohamed College (Autonomous)', 'Arts & Science', 'Tiruchirappalli', 'Tiruchirappalli', 'No. 7, Race Course Road, TVS Tollgate, Kallukuzhi, Tiruchirappalli, Tamil Nadu 620020', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Trichy/Jamal-Mohamed-College-Kajamalai-Edamalaipatti-Pudur-Kallukuzhi/0431PX431-X431-140129140800-Q5K8_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Trichy&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000306', 10.785456, 78.695325, 'Tiruchirappalli', 'https://www.google.com/maps/search/?api=1&query=Jamal%20Mohamed%20College%20%28Autonomous%29%2C%20No.%207%2C%20Race%20Course%20Road%2C%20TVS%20Tollgate%2C%20Kallukuzhi%2C%20Tiruchirappalli%2C%20Tamil%20Nadu%20620020', TRUE);
+
+-- Seeding National College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000307', 'arts-tiruchirappalli-national-college-autonomous', 'National College (Autonomous)', 'Arts & Science', 'Tiruchirappalli', 'Tiruchirappalli', 'Dindigul Road, Karumandapam, Tiruchirappalli, Tamil Nadu 620001', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Trichy/National-College-Opposite-Lic-Office-Karumandhapam-Nehru-Nagar/0431P431STD1200578_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Trichy&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000307', 10.787676, 78.669603, 'Tiruchirappalli', 'https://www.google.com/maps/search/?api=1&query=National%20College%20%28Autonomous%29%2C%20Dindigul%20Road%2C%20Karumandapam%2C%20Tiruchirappalli%2C%20Tamil%20Nadu%20620001', TRUE);
+
+-- Seeding Holy Cross College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000308', 'arts-tiruchirappalli-holy-cross-college-autonomous', 'Holy Cross College (Autonomous)', 'Arts & Science', 'Tiruchirappalli', 'Tiruchirappalli', 'Teppakulam Post, Opposite The Chennai Silks, Rockfort, Tiruchirappalli, Tamil Nadu 620002', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Trichy/Holy-Cross-College-Near-Teppakulam-Opposite-Chennai-Silks-Rock-Fort/0431P431STD1300214_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Trichy&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000308', 10.824447, 78.691576, 'Tiruchirappalli', 'https://www.google.com/maps/search/?api=1&query=Holy%20Cross%20College%20%28Autonomous%29%2C%20Teppakulam%20Post%2C%20Opposite%20The%20Chennai%20Silks%2C%20Rockfort%2C%20Tiruchirappalli%2C%20Tamil%20Nadu%20620002', TRUE);
+
+-- Seeding Periyar E.V.R. College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000309', 'arts-tiruchirappalli-periyar-evr-college-autonomous', 'Periyar E.V.R. College (Autonomous)', 'Arts & Science', 'Tiruchirappalli', 'Tiruchirappalli', 'Race Course Road, Khajamalai Colony, Tiruchirappalli, Tamil Nadu 620023', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Trichy/Periyar-EVR-Arts-Science-College-Kajamalai-Colony/0431PX431-X431-1234261077V9M6Z9-DC_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Trichy&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000309', 10.78453, 78.71887, 'Tiruchirappalli', 'https://www.google.com/maps/search/?api=1&query=Periyar%20E.V.R.%20College%20%28Autonomous%29%2C%20Race%20Course%20Road%2C%20Khajamalai%20Colony%2C%20Tiruchirappalli%2C%20Tamil%20Nadu%20620023', TRUE);
+
+-- Seeding Cauvery College for Women (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000310', 'arts-tiruchirappalli-cauvery-college-for-women', 'Cauvery College for Women (Autonomous)', 'Arts & Science', 'Tiruchirappalli', 'Tiruchirappalli', 'Annamalai Nagar, Woraiyur, Tiruchirappalli, Tamil Nadu 620018', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000310', 10.832157, 78.680938, 'Tiruchirappalli', 'https://www.google.com/maps/search/?api=1&query=Cauvery%20College%20for%20Women%20%28Autonomous%29%2C%20Annamalai%20Nagar%2C%20Woraiyur%2C%20Tiruchirappalli%2C%20Tamil%20Nadu%20620018', TRUE);
+
+-- Seeding SRM Trichy Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000311', 'arts-tiruchirappalli-srm-trichy-arts-and', 'SRM Trichy Arts and Science College', 'Arts & Science', 'Tiruchirappalli', 'Tiruchirappalli', 'SRM Nagar, Trichy-Chennai Highway, Near Samayapuram, Irungalur, Tiruchirappalli, Tamil Nadu 621105', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Trichy/SRM-Trichy-Arts-And-Sciences-College-Srm-Nagar-Near-Samayapuram-Irungalur/0431PX431-X431-221119152716-X6A4_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Trichy&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000311', 11.00167, 78.77583, 'Tiruchirappalli', 'https://www.google.com/maps/search/?api=1&query=SRM%20Trichy%20Arts%20and%20Science%20College%2C%20SRM%20Nagar%2C%20Trichy-Chennai%20Highway%2C%20Near%20Samayapuram%2C%20Irungalur%2C%20Tiruchirappalli%2C%20Tamil%20Nadu%20621105', TRUE);
+
+-- Seeding Srimad Andavan Arts and Science College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000312', 'arts-tiruchirappalli-srimad-andavan-arts-and', 'Srimad Andavan Arts and Science College (Autonomous)', 'Arts & Science', 'Tiruchirappalli', 'Tiruchirappalli', 'No. 7, Nelson Road, Thiruvanaikoil, Tiruchirappalli, Tamil Nadu 620005', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000312', 10.85721, 78.71329, 'Tiruchirappalli', 'https://www.google.com/maps/search/?api=1&query=Srimad%20Andavan%20Arts%20and%20Science%20College%20%28Autonomous%29%2C%20No.%207%2C%20Nelson%20Road%2C%20Thiruvanaikoil%2C%20Tiruchirappalli%2C%20Tamil%20Nadu%20620005', TRUE);
+
+-- Seeding Dhanalakshmi Srinivasan College of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000313', 'arts-tiruchirappalli-dhanalakshmi-srinivasan-college-of', 'Dhanalakshmi Srinivasan College of Arts and Science', 'Arts & Science', 'Tiruchirappalli', 'Tiruchirappalli', 'Trichy-Chennai Highway, Near Samayapuram Toll Plaza, Samayapuram, Tiruchirappalli, Tamil Nadu 621112', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Trichy/Dhanalakshmi-Srinivasan-College-Samayapuram-Toll-Plaza-Samayapuram/0431PX431-X431-260319103520-J7N5_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Trichy&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000313', 10.9785, 78.854, 'Tiruchirappalli', 'https://www.google.com/maps/search/?api=1&query=Dhanalakshmi%20Srinivasan%20College%20of%20Arts%20and%20Science%2C%20Trichy-Chennai%20Highway%2C%20Near%20Samayapuram%20Toll%20Plaza%2C%20Samayapuram%2C%20Tiruchirappalli%2C%20Tamil%20Nadu%20621112', TRUE);
+
+-- Seeding Thiru Vi Ka Government Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000314', 'arts-thiruvarur-thiru-vi-ka-government', 'Thiru Vi Ka Government Arts College', 'Arts & Science', 'Thiruvarur', 'Thiruvarur', 'Nagai Main Road, Kidarankondan, Thiruvarur, Tamil Nadu 610003', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Tiruvarur/Thiru-Vi-Ka-Government-Arts-College-Kidarankondan/9999P4366-4366-170411085725-W5W7_BZDET?trkid=&term=&ncatid=10891805&area=Thiruvarur&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Thiruvarur,%20Tiruvarur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000314', 10.7842, 79.6481, 'Thiruvarur', 'https://www.google.com/maps/search/?api=1&query=Thiru%20Vi%20Ka%20Government%20Arts%20College%2C%20Nagai%20Main%20Road%2C%20Kidarankondan%2C%20Thiruvarur%2C%20Tamil%20Nadu%20610003', TRUE);
+
+-- Seeding Rabiammal Ahamed Maideen College for Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000315', 'arts-thiruvarur-rabiammal-ahamed-maideen-college', 'Rabiammal Ahamed Maideen College for Women', 'Arts & Science', 'Thiruvarur', 'Thiruvarur', 'Major Wallajah Road, Vasan Nagar, Thiruvarur, Tamil Nadu 610001', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Tiruvarur/Rabiammal-Ahamed-Maideen-College-For-Women-Vasan-Nagar/9999P4366-4366-171202193621-C8M9_BZDET?trkid=&term=&ncatid=10891805&area=Thiruvarur&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Thiruvarur,%20Tiruvarur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000315', 10.7865, 79.6295, 'Thiruvarur', 'https://www.google.com/maps/search/?api=1&query=Rabiammal%20Ahamed%20Maideen%20College%20for%20Women%2C%20Major%20Wallajah%20Road%2C%20Vasan%20Nagar%2C%20Thiruvarur%2C%20Tamil%20Nadu%20610001', TRUE);
+
+-- Seeding Swami Dayananda College of Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000316', 'arts-thiruvarur-swami-dayananda-college-of', 'Swami Dayananda College of Arts & Science', 'Arts & Science', 'Thiruvarur District', 'Thiruvarur', 'Manjakudi, Kudavasal Taluk, Thiruvarur District, Tamil Nadu 612610', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Tiruvarur/Swami-Dayananda-College-Of-Arts-Science-Near-Kudavasal-Manjakudi/9999P4366-4366-150218120530-T3W8_BZDET?trkid=&term=&ncatid=10891805&area=Thiruvarur&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Thiruvarur,%20Tiruvarur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000316', 10.9412, 79.5245, 'Thiruvarur District', 'https://www.google.com/maps/search/?api=1&query=Swami%20Dayananda%20College%20of%20Arts%20%26%20Science%2C%20Manjakudi%2C%20Kudavasal%20Taluk%2C%20Thiruvarur%20District%2C%20Tamil%20Nadu%20612610', TRUE);
+
+-- Seeding Central University of Tamil Nadu (CUTN)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000317', 'arts-thiruvarur-central-university-of-tamil', 'Central University of Tamil Nadu (CUTN)', 'Arts & Science', 'Thiruvarur', 'Thiruvarur', 'Neelakudi Campus, Thanjavur Road, Kangalancherry, Thiruvarur, Tamil Nadu 610005', NULL, NULL, 'University Grants Commission (UGC)', 'https://www.justdial.com/Tiruvarur/Central-University-Of-Tamilnadu-Kangalancherry-Tiruvarur-Central-University/9999P4366-4366-130413135418-H7I9_BZDET?trkid=&term=&ncatid=10891805&area=Thiruvarur&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Thiruvarur,%20Tiruvarur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000317', 10.8125, 79.6111, 'Thiruvarur', 'https://www.google.com/maps/search/?api=1&query=Central%20University%20of%20Tamil%20Nadu%20%28CUTN%29%2C%20Neelakudi%20Campus%2C%20Thanjavur%20Road%2C%20Kangalancherry%2C%20Thiruvarur%2C%20Tamil%20Nadu%20610005', TRUE);
+
+-- Seeding STET Women's College (Sengamala Thayaar Educational Trust)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000318', 'arts-thiruvarur-stet-womens-college-sengamala', 'STET Women''s College (Sengamala Thayaar Educational Trust)', 'Arts & Science', 'Thiruvarur District', 'Thiruvarur', 'Main Road, Sundarakottai, Mannargudi, Thiruvarur District, Tamil Nadu 614016', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000318', 10.5185, 79.4623, 'Thiruvarur District', 'https://www.google.com/maps/search/?api=1&query=STET%20Women%27s%20College%20%28Sengamala%20Thayaar%20Educational%20Trust%29%2C%20Main%20Road%2C%20Sundarakottai%2C%20Mannargudi%2C%20Thiruvarur%20District%2C%20Tamil%20Nadu%20614016', TRUE);
+
+-- Seeding Bharathidasan University Constituent Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000319', 'arts-thiruvarur-bharathidasan-university-constituent-arts', 'Bharathidasan University Constituent Arts and Science College', 'Arts & Science', 'Thiruvarur District', 'Thiruvarur', 'Nannilam–Tiruvarur Main Road, EG Nagar, Nannilam, Thiruvarur District, Tamil Nadu 610105', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Tiruvarur/Bharathidasan-University-Constituent-Arts-And-Science-College-Near-Ss-Maniyam-Nagar-Eg-Nagar-Nannilam/9999P4366-4366-220414211445-H8V8_BZDET?trkid=&term=&ncatid=10891805&area=Thiruvarur&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Thiruvarur,%20Tiruvarur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000319', 10.9854, 79.6123, 'Thiruvarur District', 'https://www.google.com/maps/search/?api=1&query=Bharathidasan%20University%20Constituent%20Arts%20and%20Science%20College%2C%20Nannilam%E2%80%93Tiruvarur%20Main%20Road%2C%20EG%20Nagar%2C%20Nannilam%2C%20Thiruvarur%20District%2C%20Tamil%20Nadu%20610105', TRUE);
+
+-- Seeding Government Arts and Science College, Thiruthuraipoondi
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000320', 'arts-thiruvarur-government-arts-and-science', 'Government Arts and Science College, Thiruthuraipoondi', 'Arts & Science', 'Thiruvarur District', 'Thiruvarur', 'Government Hospital Campus Road, Thiruthuraipoondi, Thiruvarur District, Tamil Nadu 614713', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000320', 10.3541, 79.7214, 'Thiruvarur District', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20and%20Science%20College%2C%20Thiruthuraipoondi%2C%20Government%20Hospital%20Campus%20Road%2C%20Thiruthuraipoondi%2C%20Thiruvarur%20District%2C%20Tamil%20Nadu%20614713', TRUE);
+
+-- Seeding Global College of Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000321', 'arts-thiruvarur-global-college-of-arts', 'Global College of Arts & Science', 'Arts & Science', 'Thiruvarur District', 'Thiruvarur', 'No. 421, New Pavukkara Street, Thiruvarur–Thanjavur Highway, Ammaiyappan, Thiruvarur District, Tamil Nadu 613701', NULL, NULL, 'Bharathidasan University', 'https://gcoas.in/contact-us/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000321', 10.7654, 79.5845, 'Thiruvarur District', 'https://www.google.com/maps/search/?api=1&query=Global%20College%20of%20Arts%20%26%20Science%2C%20No.%20421%2C%20New%20Pavukkara%20Street%2C%20Thiruvarur%E2%80%93Thanjavur%20Highway%2C%20Ammaiyappan%2C%20Thiruvarur%20District%2C%20Tamil%20Nadu%20613701', TRUE);
+
+-- Seeding Netaji Subhash Chandra Bose Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000322', 'arts-thiruvarur-netaji-subhash-chandra-bose', 'Netaji Subhash Chandra Bose Arts and Science College', 'Arts & Science', 'Thiruvarur', 'Thiruvarur', 'Senthamangalam, Thiruvarur, Tamil Nadu 610001', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000322', 10.7785, 79.6284, 'Thiruvarur', 'https://www.google.com/maps/search/?api=1&query=Netaji%20Subhash%20Chandra%20Bose%20Arts%20and%20Science%20College%2C%20Senthamangalam%2C%20Thiruvarur%2C%20Tamil%20Nadu%20610001', TRUE);
+
+-- Seeding Rajah Serfoji Government Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000323', 'arts-thanjavur-rajah-serfoji-government-arts', 'Rajah Serfoji Government Arts College', 'Arts & Science', 'Thanjavur', 'Thanjavur', 'Baskara Puram, Near New Bus Stand Road, Thanjavur, Tamil Nadu 613005', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Thanjavur/Rajah-Serfoji-Government-College-Near-New-Bus-Stand-Road-Baskara-Puram/9999P4362-4362-170925170449-U3X7_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Thanjavur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000323', 10.7684, 79.1245, 'Thanjavur', 'https://www.google.com/maps/search/?api=1&query=Rajah%20Serfoji%20Government%20Arts%20College%2C%20Baskara%20Puram%2C%20Near%20New%20Bus%20Stand%20Road%2C%20Thanjavur%2C%20Tamil%20Nadu%20613005', TRUE);
+
+-- Seeding AVVM Sri Pushpam College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000324', 'arts-thanjavur-avvm-sri-pushpam-college', 'AVVM Sri Pushpam College (Autonomous)', 'Arts & Science', 'Thanjavur', 'Thanjavur', 'Thanjavur to Nagai Road, Poondi, Thanjavur, Tamil Nadu 613502', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Thanjavur/AVVM-Sri-Pushpam-College-Sri-Pushpam-College/9999P4362-4362-110104125914-R3X1_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Thanjavur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000324', 10.7512, 79.2456, 'Thanjavur', 'https://www.google.com/maps/search/?api=1&query=AVVM%20Sri%20Pushpam%20College%20%28Autonomous%29%2C%20Thanjavur%20to%20Nagai%20Road%2C%20Poondi%2C%20Thanjavur%2C%20Tamil%20Nadu%20613502', TRUE);
+
+-- Seeding Kunthavai Naacchiyaar Government Arts College for Women (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000325', 'arts-thanjavur-kunthavai-naacchiyaar-government-arts', 'Kunthavai Naacchiyaar Government Arts College for Women (Autonomous)', 'Arts & Science', 'Thanjavur', 'Thanjavur', 'Medical College Road, Subbarayalu Nagar, Thanjavur, Tamil Nadu 613007', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000325', 10.7712, 79.1214, 'Thanjavur', 'https://www.google.com/maps/search/?api=1&query=Kunthavai%20Naacchiyaar%20Government%20Arts%20College%20for%20Women%20%28Autonomous%29%2C%20Medical%20College%20Road%2C%20Subbarayalu%20Nagar%2C%20Thanjavur%2C%20Tamil%20Nadu%20613007', TRUE);
+
+-- Seeding Annai Vailankanni Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000326', 'arts-thanjavur-annai-vailankanni-arts-and', 'Annai Vailankanni Arts and Science College', 'Arts & Science', 'Thanjavur', 'Thanjavur', 'Bishop Sundaram Campus, Pudukkottai Road, Thanjavur, Tamil Nadu 613007', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/.1.1', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000326', 10.7754, 79.1412, 'Thanjavur', 'https://www.google.com/maps/search/?api=1&query=Annai%20Vailankanni%20Arts%20and%20Science%20College%2C%20Bishop%20Sundaram%20Campus%2C%20Pudukkottai%20Road%2C%20Thanjavur%2C%20Tamil%20Nadu%20613007', TRUE);
+
+-- Seeding Bharath College of Science and Management
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000327', 'arts-thanjavur-bharath-college-of-science', 'Bharath College of Science and Management', 'Arts & Science', 'Thanjavur', 'Thanjavur', 'Trichy Main Road, AVP Azhagammal Nagar, Near New Bus Stand, Thanjavur, Tamil Nadu 613005', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Thanjavur/Bharath-Group-Of-Institution-Near-Aran-Motors-Avp-Azhagammal-Nagar/9999P4362-4362-140215154615-W6S8_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Thanjavur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000327', 10.7785, 79.1124, 'Thanjavur', 'https://www.google.com/maps/search/?api=1&query=Bharath%20College%20of%20Science%20and%20Management%2C%20Trichy%20Main%20Road%2C%20AVP%20Azhagammal%20Nagar%2C%20Near%20New%20Bus%20Stand%2C%20Thanjavur%2C%20Tamil%20Nadu%20613005', TRUE);
+
+-- Seeding Marudupandiyar College of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000328', 'arts-thanjavur-marudupandiyar-college-of-arts', 'Marudupandiyar College of Arts and Science', 'Arts & Science', 'Thanjavur', 'Thanjavur', 'Trichy–Thanjavur High Road, Pillaiyarpatti, Thanjavur, Tamil Nadu 613403', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000328', 10.7687, 79.0623, 'Thanjavur', 'https://www.google.com/maps/search/?api=1&query=Marudupandiyar%20College%20of%20Arts%20and%20Science%2C%20Trichy%E2%80%93Thanjavur%20High%20Road%2C%20Pillaiyarpatti%2C%20Thanjavur%2C%20Tamil%20Nadu%20613403', TRUE);
+
+-- Seeding Tamil University (Faculty of Arts & Humanities)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000329', 'arts-thanjavur-tamil-university-faculty-of', 'Tamil University (Faculty of Arts & Humanities)', 'Arts & Science', 'Thanjavur', 'Thanjavur', 'Tamil University Road, Cholan Nagar, Thanjavur, Tamil Nadu 613010', NULL, NULL, 'University Grants Commission (UGC)', 'https://www.justdial.com/Thanjavur/Tamil-University-Vahai-Valaham-Cholan-Nagar/9999P4362-4362-091001164719-M9V5_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Thanjavur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000329', 10.7285, 79.1012, 'Thanjavur', 'https://www.google.com/maps/search/?api=1&query=Tamil%20University%20%28Faculty%20of%20Arts%20%26%20Humanities%29%2C%20Tamil%20University%20Road%2C%20Cholan%20Nagar%2C%20Thanjavur%2C%20Tamil%20Nadu%20613010', TRUE);
+
+-- Seeding Enathi Rajappa Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000330', 'arts-thanjavur-enathi-rajappa-arts-and', 'Enathi Rajappa Arts and Science College', 'Arts & Science', 'Thanjavur District', 'Thanjavur', 'Pattukkottai Road, Enathi, Thanjavur District, Tamil Nadu 614615', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000330', 10.4811, 79.2989, 'Thanjavur District', 'https://www.google.com/maps/search/?api=1&query=Enathi%20Rajappa%20Arts%20and%20Science%20College%2C%20Pattukkottai%20Road%2C%20Enathi%2C%20Thanjavur%20District%2C%20Tamil%20Nadu%20614615', TRUE);
+
+-- Seeding Mass College of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000331', 'arts-thanjavur-mass-college-of-arts', 'Mass College of Arts and Science', 'Arts & Science', 'Thanjavur District', 'Thanjavur', 'Chennai Salai, Kallapuliyur, Kumbakonam, Thanjavur District, Tamil Nadu 612103', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000331', 11.0181, 79.4119, 'Thanjavur District', 'https://www.google.com/maps/search/?api=1&query=Mass%20College%20of%20Arts%20and%20Science%2C%20Chennai%20Salai%2C%20Kallapuliyur%2C%20Kumbakonam%2C%20Thanjavur%20District%2C%20Tamil%20Nadu%20612103', TRUE);
+
+-- Seeding H.H. The Rajah's College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000332', 'arts-pudukkottai-hh-the-rajahs-college', 'H.H. The Rajah''s College (Autonomous)', 'Arts & Science', 'Pudukkottai', 'Pudukkottai', 'Thirumayam Road, Santhanathapuram, Pudukkottai, Tamil Nadu 622001', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Pudukkottai/H-H-The-Rajahs-College-For-Men-Near-Court-Santhanathapuram/9999P4322-4322-101225150638-L4X5_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Pudukkottai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000332', 10.3754, 78.8185, 'Pudukkottai', 'https://www.google.com/maps/search/?api=1&query=H.H.%20The%20Rajah%27s%20College%20%28Autonomous%29%2C%20Thirumayam%20Road%2C%20Santhanathapuram%2C%20Pudukkottai%2C%20Tamil%20Nadu%20622001', TRUE);
+
+-- Seeding Government Arts College for Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000333', 'arts-pudukkottai-government-arts-college-for', 'Government Arts College for Women', 'Arts & Science', 'Pudukkottai', 'Pudukkottai', 'Sathiyamoorthy Road, Near Rani Higher Secondary School, Santhanapuram, Pudukkottai, Tamil Nadu 622001', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Pudukkottai/Govt-Arts-College-For-Women-Near-Rani-Higher-Secondary-School-Santhanapuram-Pudhukottai/9999P4322-4322-101225150844-Z8T8_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Pudukkottai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000333', 10.3854, 78.8212, 'Pudukkottai', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20College%20for%20Women%2C%20Sathiyamoorthy%20Road%2C%20Near%20Rani%20Higher%20Secondary%20School%2C%20Santhanapuram%2C%20Pudukkottai%2C%20Tamil%20Nadu%20622001', TRUE);
+
+-- Seeding J.J. College of Arts & Science (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000334', 'arts-pudukkottai-jj-college-of-arts', 'J.J. College of Arts & Science (Autonomous)', 'Arts & Science', 'Pudukkottai', 'Pudukkottai', 'J.J. Nagar, Sivapuram Post, Pudukkottai, Tamil Nadu 622422', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Pudukkottai/J-J-College-Of-Arts-Science-J-J-Nagar-Sivapuram/0431P431STD1200738_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Pudukkottai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000334', 10.3524, 78.8456, 'Pudukkottai', 'https://www.google.com/maps/search/?api=1&query=J.J.%20College%20of%20Arts%20%26%20Science%20%28Autonomous%29%2C%20J.J.%20Nagar%2C%20Sivapuram%20Post%2C%20Pudukkottai%2C%20Tamil%20Nadu%20622422', TRUE);
+
+-- Seeding M.I.E.T. Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000335', 'arts-pudukkottai-miet-arts-science-college', 'M.I.E.T. Arts & Science College', 'Arts & Science', 'Pudukkottai District', 'Pudukkottai', 'Trichy–Pudukkottai Main Road, Gundur, Mathur, Pudukkottai District, Tamil Nadu 622515', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Pudukkottai/M-I-E-T-Arts-Science-College-Mathur/9999P4322-4322-191121002336-V9M1_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Pudukkottai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000335', 10.7023, 78.7845, 'Pudukkottai District', 'https://www.google.com/maps/search/?api=1&query=M.I.E.T.%20Arts%20%26%20Science%20College%2C%20Trichy%E2%80%93Pudukkottai%20Main%20Road%2C%20Gundur%2C%20Mathur%2C%20Pudukkottai%20District%2C%20Tamil%20Nadu%20622515', TRUE);
+
+-- Seeding Sudharsan College of Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000336', 'arts-pudukkottai-sudharsan-college-of-arts', 'Sudharsan College of Arts & Science', 'Arts & Science', 'Pudukkottai', 'Pudukkottai', 'Perumanadu, Kodandaramapuram Post, Pudukkottai, Tamil Nadu 622104', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Pudukkottai/Sudharsan-College-Of-Arts-Science-Perumanadu-Kodandaramapuram/0431P431STD1700160_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Pudukkottai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000336', 10.4124, 78.8654, 'Pudukkottai', 'https://www.google.com/maps/search/?api=1&query=Sudharsan%20College%20of%20Arts%20%26%20Science%2C%20Perumanadu%2C%20Kodandaramapuram%20Post%2C%20Pudukkottai%2C%20Tamil%20Nadu%20622104', TRUE);
+
+-- Seeding Sri Bharathi Arts & Science College for Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000337', 'arts-pudukkottai-sri-bharathi-arts-science', 'Sri Bharathi Arts & Science College for Women', 'Arts & Science', 'Pudukkottai', 'Pudukkottai', 'Pudukkottai–Aranthangi Road, Kaikurichi, Pudukkottai, Tamil Nadu 622303', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Pudukkottai/Sri-Bharathi-Arts-College-Ladies-Kaikurichi/9999P4322-4322-120713111344-E2T3_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Pudukkottai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000337', 10.3544, 78.847, 'Pudukkottai', 'https://www.google.com/maps/search/?api=1&query=Sri%20Bharathi%20Arts%20%26%20Science%20College%20for%20Women%2C%20Pudukkottai%E2%80%93Aranthangi%20Road%2C%20Kaikurichi%2C%20Pudukkottai%2C%20Tamil%20Nadu%20622303', TRUE);
+
+-- Seeding Mother Terasa College of Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000338', 'arts-pudukkottai-mother-terasa-college-of', 'Mother Terasa College of Arts & Science', 'Arts & Science', 'Pudukkottai District', 'Pudukkottai', 'Mettu Road, Mettusalai, Illuppur Taluk, Pudukkottai District, Tamil Nadu 621316', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Pudukkottai/Mother-Terasa-College-Of-Arts-Mettusalai/9999P4322-4322-111207210602-T6J8_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Pudukkottai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000338', 10.4845, 78.6854, 'Pudukkottai District', 'https://www.google.com/maps/search/?api=1&query=Mother%20Terasa%20College%20of%20Arts%20%26%20Science%2C%20Mettu%20Road%2C%20Mettusalai%2C%20Illuppur%20Taluk%2C%20Pudukkottai%20District%2C%20Tamil%20Nadu%20621316', TRUE);
+
+-- Seeding Naina Mohamed College of Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000339', 'arts-pudukkottai-naina-mohamed-college-of', 'Naina Mohamed College of Arts & Science', 'Arts & Science', 'Pudukkottai District', 'Pudukkottai', 'Rajendrapuram, Aranthangi, Pudukkottai District, Tamil Nadu 614624', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Pudukkottai/Naina-Mohamed-College-Rajendrapuram-Arantangi/9999P4322-4322-170712103600-R7V8_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Pudukkottai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000339', 10.2113, 79.0334, 'Pudukkottai District', 'https://www.google.com/maps/search/?api=1&query=Naina%20Mohamed%20College%20of%20Arts%20%26%20Science%2C%20Rajendrapuram%2C%20Aranthangi%2C%20Pudukkottai%20District%2C%20Tamil%20Nadu%20614624', TRUE);
+
+-- Seeding Annai Khadeeja Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000340', 'arts-pudukkottai-annai-khadeeja-arts-science', 'Annai Khadeeja Arts & Science College', 'Arts & Science', 'Pudukkottai District', 'Pudukkottai', 'Mumpalai, Manamelkudi, Pudukkottai District, Tamil Nadu 614620', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Pudukkottai/Annai-Khadeeja-Arts-Science-College-Manamelkudii/9999P4322-4322-170608213743-B4G2_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Pudukkottai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000340', 10.0706, 79.2287, 'Pudukkottai District', 'https://www.google.com/maps/search/?api=1&query=Annai%20Khadeeja%20Arts%20%26%20Science%20College%2C%20Mumpalai%2C%20Manamelkudi%2C%20Pudukkottai%20District%2C%20Tamil%20Nadu%20614620', TRUE);
+
+-- Seeding A.D.M. College for Women (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000341', 'arts-nagapattinam-adm-college-for-women', 'A.D.M. College for Women (Autonomous)', 'Arts & Science', 'Nagapattinam', 'Nagapattinam', 'College Road, Velippalayam, Nagapattinam, Tamil Nadu 611001', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Nagapattinam/A-D-M-College-For-Women-Velippalayam/9999P4365-4365-180821032706-L5J7_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Nagapattinam&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000341', 10.7784, 79.8456, 'Nagapattinam', 'https://www.google.com/maps/search/?api=1&query=A.D.M.%20College%20for%20Women%20%28Autonomous%29%2C%20College%20Road%2C%20Velippalayam%2C%20Nagapattinam%2C%20Tamil%20Nadu%20611001', TRUE);
+
+-- Seeding E.G.S. Pillay Arts & Science College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000342', 'arts-nagapattinam-egs-pillay-arts-science', 'E.G.S. Pillay Arts & Science College (Autonomous)', 'Arts & Science', 'Nagapattinam', 'Nagapattinam', 'Old Nagore Road, Thethi Nagar, Nagore, Nagapattinam, Tamil Nadu 611002', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Nagore/EGSPillay-Arts-Science-College-Nagar-Street/9999P4365-4365-170925050157-Z9P4_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Nagapattinam&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000342', 10.7923, 79.8312, 'Nagapattinam', 'https://www.google.com/maps/search/?api=1&query=E.G.S.%20Pillay%20Arts%20%26%20Science%20College%20%28Autonomous%29%2C%20Old%20Nagore%20Road%2C%20Thethi%20Nagar%2C%20Nagore%2C%20Nagapattinam%2C%20Tamil%20Nadu%20611002', TRUE);
+
+-- Seeding Government Arts and Science College, Nagapattinam
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000343', 'arts-nagapattinam-government-arts-and-science', 'Government Arts and Science College, Nagapattinam', 'Arts & Science', 'Nagapattinam', 'Nagapattinam', 'Government College Campus, Nagapattinam, Tamil Nadu 611001', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Nagapattinam/Arts-Colleges/nct-10891805', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000343', 10.7654, 79.8412, 'Nagapattinam', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20and%20Science%20College%2C%20Nagapattinam%2C%20Government%20College%20Campus%2C%20Nagapattinam%2C%20Tamil%20Nadu%20611001', TRUE);
+
+-- Seeding Sir Issac Newton Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000344', 'arts-nagapattinam-sir-issac-newton-arts', 'Sir Issac Newton Arts & Science College', 'Arts & Science', 'Nagapattinam', 'Nagapattinam', 'Papakovil, Velippalayam, Nagapattinam, Tamil Nadu 611002', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Nagapattinam/Sir-Issac-Newton-Arts-College-Velippalayam/9999P4365-4365-120713102228-K8P8_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Nagapattinam&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000344', 10.7512, 79.8214, 'Nagapattinam', 'https://www.google.com/maps/search/?api=1&query=Sir%20Issac%20Newton%20Arts%20%26%20Science%20College%2C%20Papakovil%2C%20Velippalayam%2C%20Nagapattinam%2C%20Tamil%20Nadu%20611002', TRUE);
+
+-- Seeding Dr. M. Sivakkannu Women's Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000345', 'arts-nagapattinam-dr-m-sivakkannu-womens', 'Dr. M. Sivakkannu Women''s Arts & Science College', 'Arts & Science', 'Nagapattinam District', 'Nagapattinam', 'Ayakkarambalam I Sethi, Vedaranyam Taluk, Nagapattinam District, Tamil Nadu 614707', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Nagapattinam/Dr-M-Sivakkannu-Womens-Arts-Science-College-Ayakkarambalam-I-Sethi/9999P4365-4365-171127193704-L9K3_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Nagapattinam&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000345', 10.3412, 79.8123, 'Nagapattinam District', 'https://www.google.com/maps/search/?api=1&query=Dr.%20M.%20Sivakkannu%20Women%27s%20Arts%20%26%20Science%20College%2C%20Ayakkarambalam%20I%20Sethi%2C%20Vedaranyam%20Taluk%2C%20Nagapattinam%20District%2C%20Tamil%20Nadu%20614707', TRUE);
+
+-- Seeding Government Arts and Science College, Vedaranyam
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000346', 'arts-nagapattinam-government-arts-and-science-vedaranyam', 'Government Arts and Science College, Vedaranyam', 'Arts & Science', 'Nagapattinam District', 'Nagapattinam', 'Nagai Main Road, Vedaranyam, Nagapattinam District, Tamil Nadu 614810', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000346', 10.3845, 79.8412, 'Nagapattinam District', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20and%20Science%20College%2C%20Vedaranyam%2C%20Nagai%20Main%20Road%2C%20Vedaranyam%2C%20Nagapattinam%20District%2C%20Tamil%20Nadu%20614810', TRUE);
+
+-- Seeding Kalaimahal Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000347', 'arts-nagapattinam-kalaimahal-arts-science-college', 'Kalaimahal Arts & Science College', 'Arts & Science', 'Nagapattinam', 'Nagapattinam', 'Kovil Street, Velippalayam, Nagapattinam, Tamil Nadu 611001', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Nagapattinam/Kalaimahal-Atrs-Science-College-Velippalayam/9999P4365-4365-120724124616-V7M9_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Nagapattinam&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000347', 10.77, 79.8434, 'Nagapattinam', 'https://www.google.com/maps/search/?api=1&query=Kalaimahal%20Arts%20%26%20Science%20College%2C%20Kovil%20Street%2C%20Velippalayam%2C%20Nagapattinam%2C%20Tamil%20Nadu%20611001', TRUE);
+
+-- Seeding A.V.C. College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000348', 'arts-mayiladuthurai-avc-college-autonomous', 'A.V.C. College (Autonomous)', 'Arts & Science', 'Mayiladuthurai', 'Mayiladuthurai', 'Mayiladuthurai - Akkur Road, Mannampandal, Mayiladuthurai, Tamil Nadu 609305', NULL, NULL, 'Bharathidasan University', 'https://www.avccollege.net/contactus.html', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000348', 11.1042, 79.6925, 'Mayiladuthurai', 'https://www.google.com/maps/search/?api=1&query=A.V.C.%20College%20%28Autonomous%29%2C%20Mayiladuthurai%20-%20Akkur%20Road%2C%20Mannampandal%2C%20Mayiladuthurai%2C%20Tamil%20Nadu%20609305', TRUE);
+
+-- Seeding Dharmapuram Gnanambigai Government Arts College for Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000349', 'arts-mayiladuthurai-dharmapuram-gnanambigai-government-arts', 'Dharmapuram Gnanambigai Government Arts College for Women', 'Arts & Science', 'Mayiladuthurai', 'Mayiladuthurai', 'Dharmapuram Road, Mayiladuthurai, Tamil Nadu 609001', NULL, NULL, 'Bharathidasan University', 'https://dggacollege.edu.in/contact.php', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000349', 11.1012, 79.6612, 'Mayiladuthurai', 'https://www.google.com/maps/search/?api=1&query=Dharmapuram%20Gnanambigai%20Government%20Arts%20College%20for%20Women%2C%20Dharmapuram%20Road%2C%20Mayiladuthurai%2C%20Tamil%20Nadu%20609001', TRUE);
+
+-- Seeding Dharmapuram Adhinam Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000350', 'arts-mayiladuthurai-dharmapuram-adhinam-arts-college', 'Dharmapuram Adhinam Arts College', 'Arts & Science', 'Mayiladuthurai', 'Mayiladuthurai', 'Tharangai Main Road, Dharmapuram, Mayiladuthurai, Tamil Nadu 609001', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Mayiladuthurai/Dharmapuram-Adhinam-Arts-College-Dharmapuram/9999P47485-47485-101207182331-M9W3_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Mayiladuthurai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000350', 11.1045, 79.6645, 'Mayiladuthurai', 'https://www.google.com/maps/search/?api=1&query=Dharmapuram%20Adhinam%20Arts%20College%2C%20Tharangai%20Main%20Road%2C%20Dharmapuram%2C%20Mayiladuthurai%2C%20Tamil%20Nadu%20609001', TRUE);
+
+-- Seeding TBML College (Tranquebar Bishop Manikam Lutheran College)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000351', 'arts-mayiladuthurai-tbml-college-tranquebar-bishop', 'TBML College (Tranquebar Bishop Manikam Lutheran College)', 'Arts & Science', 'Mayiladuthurai District', 'Mayiladuthurai', 'College Road, Porayar, Mayiladuthurai District, Tamil Nadu 609307', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Mayiladuthurai/TBML-College-Porayar/9999P4362-4362-101228180739-V1C7_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Mayiladuthurai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000351', 11.0212, 79.8123, 'Mayiladuthurai District', 'https://www.google.com/maps/search/?api=1&query=TBML%20College%20%28Tranquebar%20Bishop%20Manikam%20Lutheran%20College%29%2C%20College%20Road%2C%20Porayar%2C%20Mayiladuthurai%20District%2C%20Tamil%20Nadu%20609307', TRUE);
+
+-- Seeding Poompuhar College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000352', 'arts-mayiladuthurai-poompuhar-college', 'Poompuhar College', 'Arts & Science', 'Mayiladuthurai District', 'Mayiladuthurai', 'Melaiyur, Sirkali Taluk, Mayiladuthurai District, Tamil Nadu 609304', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Mayiladuthurai/Poompuhar-College-Near-Melaiyur-Koranad/9999P47485-47485-101225101712-M4G7_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Mayiladuthurai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000352', 11.1214, 79.8512, 'Mayiladuthurai District', 'https://www.google.com/maps/search/?api=1&query=Poompuhar%20College%2C%20Melaiyur%2C%20Sirkali%20Taluk%2C%20Mayiladuthurai%20District%2C%20Tamil%20Nadu%20609304', TRUE);
+
+-- Seeding ARC Viswanathan College of Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000353', 'arts-mayiladuthurai-arc-viswanathan-college-of', 'ARC Viswanathan College of Arts & Science', 'Arts & Science', 'Mayiladuthurai', 'Mayiladuthurai', 'Sitharkkadu, Mayiladuthurai West, Mayiladuthurai, Tamil Nadu 609001', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Mayiladuthurai/ARC-Viswanathan-College-Of-Arts-Science-Mayiladuthurai-West/9999P4364-4364-170605105411-X9T5_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Mayiladuthurai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000353', 11.1124, 79.6385, 'Mayiladuthurai', 'https://www.google.com/maps/search/?api=1&query=ARC%20Viswanathan%20College%20of%20Arts%20%26%20Science%2C%20Sitharkkadu%2C%20Mayiladuthurai%20West%2C%20Mayiladuthurai%2C%20Tamil%20Nadu%20609001', TRUE);
+
+-- Seeding Government Arts and Science College, Sirkali
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000354', 'arts-mayiladuthurai-government-arts-and-science', 'Government Arts and Science College, Sirkali', 'Arts & Science', 'Mayiladuthurai District', 'Mayiladuthurai', 'Erukkur, Sirkali Taluk, Mayiladuthurai District, Tamil Nadu 609108', NULL, NULL, 'Bharathidasan University', 'https://dggacollege.edu.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000354', 11.2456, 79.7214, 'Mayiladuthurai District', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20and%20Science%20College%2C%20Sirkali%2C%20Erukkur%2C%20Sirkali%20Taluk%2C%20Mayiladuthurai%20District%2C%20Tamil%20Nadu%20609108', TRUE);
+
+-- Seeding Dheen College of Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000355', 'arts-mayiladuthurai-dheen-college-of-arts', 'Dheen College of Arts & Science', 'Arts & Science', 'Mayiladuthurai', 'Mayiladuthurai', 'Needur, Kanganamputhur, Mayiladuthurai, Tamil Nadu 609203', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Mayiladuthurai/Dheen-Arts-And-Science-College-Kanganamputhur/9999P4364-4364-110127191213-C6T9_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Mayiladuthurai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000355', 11.1099, 79.6546, 'Mayiladuthurai', 'https://www.google.com/maps/search/?api=1&query=Dheen%20College%20of%20Arts%20%26%20Science%2C%20Needur%2C%20Kanganamputhur%2C%20Mayiladuthurai%2C%20Tamil%20Nadu%20609203', TRUE);
+
+-- Seeding Government Arts College, Karur (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000356', 'arts-karur-government-arts-college-karur', 'Government Arts College, Karur (Autonomous)', 'Arts & Science', 'Karur', 'Karur', 'Karur Main Road, Thanthonimalai, Karur, Tamil Nadu 639005', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Karur/Karur-Government-Arts-College-Iyer-Malai-Thanthonimalai/9999P4323-4323-110111102433-K4S4_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Karur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000356', 10.9412, 78.0754, 'Karur', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20College%2C%20Karur%20%28Autonomous%29%2C%20Karur%20Main%20Road%2C%20Thanthonimalai%2C%20Karur%2C%20Tamil%20Nadu%20639005', TRUE);
+
+-- Seeding Valluvar College of Science & Management
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000357', 'arts-karur-valluvar-college-of-science', 'Valluvar College of Science & Management', 'Arts & Science', 'Karur', 'Karur', 'Madurai Bypass Road, Puthambur, Karur, Tamil Nadu 639003', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Karur/Valluvar-College-Of-Science-Management-Puthambur/9999P4323-4323-101123165637-Z6M2_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Karur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000357', 10.8845, 78.0812, 'Karur', 'https://www.google.com/maps/search/?api=1&query=Valluvar%20College%20of%20Science%20%26%20Management%2C%20Madurai%20Bypass%20Road%2C%20Puthambur%2C%20Karur%2C%20Tamil%20Nadu%20639003', TRUE);
+
+-- Seeding Kongu College of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000358', 'arts-karur-kongu-college-of-arts', 'Kongu College of Arts and Science', 'Arts & Science', 'Karur', 'Karur', 'Dheeran Chinna Malai Nagar, Near Barani Park School, Vennamalai, Karur, Tamil Nadu 639006', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Karur/Kongu-College-Of-Arts-And-Science-Near-Barani-Park-Matriculation-School-Dheeran-Chinna-Malai-Nagar-Kadaparai-Vennamalai/9999P4323-4323-110105134606-C9L8_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Karur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000358', 11.0024, 78.0912, 'Karur', 'https://www.google.com/maps/search/?api=1&query=Kongu%20College%20of%20Arts%20and%20Science%2C%20Dheeran%20Chinna%20Malai%20Nagar%2C%20Near%20Barani%20Park%20School%2C%20Vennamalai%2C%20Karur%2C%20Tamil%20Nadu%20639006', TRUE);
+
+-- Seeding Annai Women's College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000359', 'arts-karur-annai-womens-college', 'Annai Women''s College', 'Arts & Science', 'Karur', 'Karur', 'Near TNPL Factory, Punnamchatram, Karur, Tamil Nadu 639136', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Karur/Annai-Womens-College-Near-Tnpl-Factory-Punnamchatram/9999P4324-4324-091006151409-Z2Z2_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Karur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000359', 11.0123, 77.9412, 'Karur', 'https://www.google.com/maps/search/?api=1&query=Annai%20Women%27s%20College%2C%20Near%20TNPL%20Factory%2C%20Punnamchatram%2C%20Karur%2C%20Tamil%20Nadu%20639136', TRUE);
+
+-- Seeding Sri Amaraavathi College of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000360', 'arts-karur-sri-amaraavathi-college-of', 'Sri Amaraavathi College of Arts and Science', 'Arts & Science', 'Karur', 'Karur', 'Near Thirumalainathanpatti, Velliyanai, Karur, Tamil Nadu 639118', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Karur/Sri-Amaraavathi-College-Of-Arts-And-Science-Near-Thirumalainathanpatti-Velliyanai/9999P4324-4324-190426184554-G6G9_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Karur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000360', 10.8712, 78.1012, 'Karur', 'https://www.google.com/maps/search/?api=1&query=Sri%20Amaraavathi%20College%20of%20Arts%20and%20Science%2C%20Near%20Thirumalainathanpatti%2C%20Velliyanai%2C%20Karur%2C%20Tamil%20Nadu%20639118', TRUE);
+
+-- Seeding Jairams Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000361', 'arts-karur-jairams-arts-science-college', 'Jairams Arts & Science College', 'Arts & Science', 'Karur', 'Karur', 'Attamparumpu, Near Velammal School, Kakkavadi, Karur, Tamil Nadu 639003', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Karur/Jairams-Arts-Science-College-Near-By-Velammal-School-Kakkavadi/9999P4324-4324-140228170920-H2A7_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Karur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000361', 10.9023, 78.0912, 'Karur', 'https://www.google.com/maps/search/?api=1&query=Jairams%20Arts%20%26%20Science%20College%2C%20Attamparumpu%2C%20Near%20Velammal%20School%2C%20Kakkavadi%2C%20Karur%2C%20Tamil%20Nadu%20639003', TRUE);
+
+-- Seeding Krishna College of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000362', 'arts-karur-krishna-college-of-arts', 'Krishna College of Arts and Science', 'Arts & Science', 'Karur District', 'Karur', 'Palayam Road, Kolluthannipatti, Chinthamanipatti, Karur District, Tamil Nadu 639105', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Karur/Krishna-College-Of-Arts-And-Science-Kolluthannipatti-Chinthamanipatti/9999P4324-4324-240502123350-H8M7_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Karur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000362', 10.8312, 78.1214, 'Karur District', 'https://www.google.com/maps/search/?api=1&query=Krishna%20College%20of%20Arts%20and%20Science%2C%20Palayam%20Road%2C%20Kolluthannipatti%2C%20Chinthamanipatti%2C%20Karur%20District%2C%20Tamil%20Nadu%20639105', TRUE);
+
+-- Seeding Cambridge College of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000363', 'arts-karur-cambridge-college-of-arts', 'Cambridge College of Arts and Science', 'Arts & Science', 'Karur District', 'Karur', 'Vettamangalam East, Vettamangalam, Karur District, Tamil Nadu 639117', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Karur/Cambridge-College-Of-Arts-And-Science-Vettamangalam/9999P4324-4324-170925024456-S4J2_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Karur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000363', 11.0124, 77.9624, 'Karur District', 'https://www.google.com/maps/search/?api=1&query=Cambridge%20College%20of%20Arts%20and%20Science%2C%20Vettamangalam%20East%2C%20Vettamangalam%2C%20Karur%20District%2C%20Tamil%20Nadu%20639117', TRUE);
+
+-- Seeding Cheran College of Physical Education, Sports and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000364', 'arts-karur-cheran-college-of-physical', 'Cheran College of Physical Education, Sports and Science', 'Arts & Science', 'Karur', 'Karur', 'Karur Bypass Road, Punnamchatram, Karur, Tamil Nadu 639136', NULL, NULL, 'Tamil Nadu Physical Education and Sports University / Bharathidasan University', 'https://www.justdial.com/Karur/Cheran-College-Of-Physical-Education-Sports-and-Science-Punnamchatram/9999P4324-4324-221225033451-Z2A6_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Karur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000364', 11.0054, 77.9356, 'Karur', 'https://www.google.com/maps/search/?api=1&query=Cheran%20College%20of%20Physical%20Education%2C%20Sports%20and%20Science%2C%20Karur%20Bypass%20Road%2C%20Punnamchatram%2C%20Karur%2C%20Tamil%20Nadu%20639136', TRUE);
+
+-- Seeding Government Arts College, Ariyalur
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000365', 'arts-ariyalur-government-arts-college-ariyalur', 'Government Arts College, Ariyalur', 'Arts & Science', 'Ariyalur', 'Ariyalur', 'Rajaji Nagar, College Road, Ariyalur, Tamil Nadu 621713', NULL, NULL, 'Bharathidasan University', 'https://www.gacariyalur.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000365', 11.1464, 79.0753, 'Ariyalur', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20College%2C%20Ariyalur%2C%20Rajaji%20Nagar%2C%20College%20Road%2C%20Ariyalur%2C%20Tamil%20Nadu%20621713', TRUE);
+
+-- Seeding Government Arts and Science College, Jayankondam
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000366', 'arts-ariyalur-government-arts-and-science', 'Government Arts and Science College, Jayankondam', 'Arts & Science', 'Ariyalur', 'Ariyalur', 'Trichy-Chidambaram NH, Pudhuchavadi, Jayankondam, Ariyalur, Tamil Nadu 621802', NULL, NULL, 'Bharathidasan University', 'http://www.gascjayankondam.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000366', 11.2056, 79.4456, 'Ariyalur', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20and%20Science%20College%2C%20Jayankondam%2C%20Trichy-Chidambaram%20NH%2C%20Pudhuchavadi%2C%20Jayankondam%2C%20Ariyalur%2C%20Tamil%20Nadu%20621802', TRUE);
+
+-- Seeding Meenakshi Ramasamy Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000367', 'arts-ariyalur-meenakshi-ramasamy-arts-science', 'Meenakshi Ramasamy Arts & Science College', 'Arts & Science', 'Ariyalur', 'Ariyalur', 'Trichy Main Road, M.R Kalvi Nagar, Thathanur (PO), Udayarpalayam (TK), Ariyalur, Tamil Nadu 621804', NULL, NULL, 'Bharathidasan University', 'https://mrartscollege.org/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000367', 11.2185, 79.4623, 'Ariyalur', 'https://www.google.com/maps/search/?api=1&query=Meenakshi%20Ramasamy%20Arts%20%26%20Science%20College%2C%20Trichy%20Main%20Road%2C%20M.R%20Kalvi%20Nagar%2C%20Thathanur%20%28PO%29%2C%20Udayarpalayam%20%28TK%29%2C%20Ariyalur%2C%20Tamil%20Nadu%20621804', TRUE);
+
+-- Seeding Mother Gnanamma Women's College of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000368', 'arts-ariyalur-mother-gnanamma-womens-college', 'Mother Gnanamma Women''s College of Arts and Science', 'Arts & Science', 'Ariyalur', 'Ariyalur', 'Varadarajanpet (Varadarajampettai), Andimadam Via, Jayankondam, Ariyalur, Tamil Nadu 621805', NULL, NULL, 'Bharathidasan University', 'https://www.tamilnaducolleges.org/arts-and-science-colleges-in-ariyalur-district/mother-gnanamma-womens-college-of-arts-and-science/1117', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000368', 11.2012, 79.4912, 'Ariyalur', 'https://www.google.com/maps/search/?api=1&query=Mother%20Gnanamma%20Women%27s%20College%20of%20Arts%20and%20Science%2C%20Varadarajanpet%20%28Varadarajampettai%29%2C%20Andimadam%20Via%2C%20Jayankondam%2C%20Ariyalur%2C%20Tamil%20Nadu%20621805', TRUE);
+
+-- Seeding Modern Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000369', 'arts-ariyalur-modern-arts-and-science', 'Modern Arts and Science College', 'Arts & Science', 'Ariyalur', 'Ariyalur', 'Virudhachalam Road, Mahimaipuram, Jayankondam, Ariyalur, Tamil Nadu 621802', NULL, NULL, 'Bharathidasan University', 'https://www.dialmia.com/ariyalur/modern-arts-and-science-college?l_id=13603', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000369', 11.2054, 79.4312, 'Ariyalur', 'https://www.google.com/maps/search/?api=1&query=Modern%20Arts%20and%20Science%20College%2C%20Virudhachalam%20Road%2C%20Mahimaipuram%2C%20Jayankondam%2C%20Ariyalur%2C%20Tamil%20Nadu%20621802', TRUE);
+
+-- Seeding National Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000370', 'arts-ariyalur-national-arts-and-science', 'National Arts and Science College', 'Arts & Science', 'Ariyalur', 'Ariyalur', 'Trichy Road, NH 227, Jayankondam, Ariyalur, Tamil Nadu 621802', NULL, NULL, 'Bharathidasan University', 'https://www.tamilnaducolleges.org/arts-and-science-colleges-in-ariyalur-district/national-arts-and-science-college/1115', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000370', 11.2112, 79.4412, 'Ariyalur', 'https://www.google.com/maps/search/?api=1&query=National%20Arts%20and%20Science%20College%2C%20Trichy%20Road%2C%20NH%20227%2C%20Jayankondam%2C%20Ariyalur%2C%20Tamil%20Nadu%20621802', TRUE);
+
+
+
+-- Seeding Arts & Science Colleges Batch 2 (61 colleges)
+-- =====================================================
+-- Seeding Chikkanna Government Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000371', 'arts-tiruppur-chikkanna-government-arts-college', 'Chikkanna Government Arts College', 'Arts & Science', 'Tiruppur', 'Tiruppur', 'College Road, Tiruppur North, Tiruppur, Tamil Nadu 641602', 1966, 'NAAC B++', 'Bharathiar University', 'https://cgac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000371', 11.1214, 77.3512, 'Tiruppur', 'https://www.google.com/maps/search/?api=1&query=Chikkanna%20Government%20Arts%20College%2C%20College%20Road%2C%20Tiruppur%20North%2C%20Tiruppur%2C%20Tamil%20Nadu%20641602', TRUE);
+
+-- Seeding L.R.G. Government Arts College for Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000372', 'arts-tiruppur-lrg-government-arts-college', 'L.R.G. Government Arts College for Women', 'Arts & Science', 'Tiruppur', 'Tiruppur', 'Palladam Main Road, Near Collector Office, Tiruppur, Tamil Nadu 641604', 1971, 'NAAC A', 'Bharathiar University', 'https://lrggac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000372', 11.116278, 77.353222, 'Tiruppur', 'https://www.google.com/maps/search/?api=1&query=L.R.G.%20Government%20Arts%20College%20for%20Women%2C%20Palladam%20Main%20Road%2C%20Near%20Collector%20Office%2C%20Tiruppur%2C%20Tamil%20Nadu%20641604', TRUE);
+
+-- Seeding Park's College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000373', 'arts-tiruppur-parks-college-autonomous', 'Park''s College (Autonomous)', 'Arts & Science', 'Tiruppur', 'Tiruppur', 'Chinnakarai, Palladam Main Road, Tiruppur, Tamil Nadu 641605', 1993, 'NAAC Accredited', 'Bharathiar University', 'https://parkscollege.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000373', 11.0001255, 76.9712185, 'Tiruppur', 'https://www.google.com/maps/search/?api=1&query=Park%27s%20College%20%28Autonomous%29%2C%20Chinnakarai%2C%20Palladam%20Main%20Road%2C%20Tiruppur%2C%20Tamil%20Nadu%20641605', TRUE);
+
+-- Seeding NIFT-TEA College of Knitwear Fashion
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000374', 'arts-tiruppur-nifttea-college-of-knitwear', 'NIFT-TEA College of Knitwear Fashion', 'Arts & Science', 'Tiruppur', 'Tiruppur', '1/919, East of TEKIC, Mudalipalayam Post, Tiruppur, Tamil Nadu 641606', NULL, 'NAAC A+', 'Bharathiar University', 'https://nifttea.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000374', 11.107788, 77.354696, 'Tiruppur', 'https://www.google.com/maps/search/?api=1&query=NIFT-TEA%20College%20of%20Knitwear%20Fashion%2C%201/919%2C%20East%20of%20TEKIC%2C%20Mudalipalayam%20Post%2C%20Tiruppur%2C%20Tamil%20Nadu%20641606', TRUE);
+
+-- Seeding Tiruppur Kumaran College for Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000375', 'arts-tiruppur-tiruppur-kumaran-college-for', 'Tiruppur Kumaran College for Women', 'Arts & Science', 'Tiruppur', 'Tiruppur', 'Box No. 18, Mangalam Road, S.R. Nagar, Tiruppur, Tamil Nadu 641687', NULL, 'N/A', 'Bharathiar University', 'http://www.tkcw.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000375', 11.0977145, 77.3226114, 'Tiruppur', 'https://www.google.com/maps/search/?api=1&query=Tiruppur%20Kumaran%20College%20for%20Women%2C%20Box%20No.%2018%2C%20Mangalam%20Road%2C%20S.R.%20Nagar%2C%20Tiruppur%2C%20Tamil%20Nadu%20641687', TRUE);
+
+-- Seeding Government Arts College, Udumalpet
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000376', 'arts-tiruppur-government-arts-college-udumalpet', 'Government Arts College, Udumalpet', 'Arts & Science', 'Tiruppur District', 'Tiruppur', 'Elaymuthur Pirivu, Udumalpet, Tiruppur District, Tamil Nadu 642126', 1971, 'NAAC Accredited', 'Bharathiar University', 'https://www.gacudpt.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000376', 11.090155, 77.329314, 'Tiruppur District', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20College%2C%20Udumalpet%2C%20Elaymuthur%20Pirivu%2C%20Udumalpet%2C%20Tiruppur%20District%2C%20Tamil%20Nadu%20642126', TRUE);
+
+-- Seeding St. Joseph's College for Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000377', 'arts-tiruppur-st-josephs-college-for', 'St. Joseph''s College for Women', 'Arts & Science', 'Tiruppur', 'Tiruppur', 'Kangeyam Road, Tiruppur, Tamil Nadu 641604', NULL, 'N/A', 'Bharathiar University', 'https://stjosephscollegetirupur.com/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000377', 11.1017979, 77.3531019, 'Tiruppur', 'https://www.google.com/maps/search/?api=1&query=St.%20Joseph%27s%20College%20for%20Women%2C%20Kangeyam%20Road%2C%20Tiruppur%2C%20Tamil%20Nadu%20641604', TRUE);
+
+-- Seeding Government Arts and Science College, Kangeyam
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000378', 'arts-tiruppur-government-arts-and-science', 'Government Arts and Science College, Kangeyam', 'Arts & Science', 'Tiruppur District', 'Tiruppur', 'Kangeyam, Tiruppur District, Tamil Nadu 638108', NULL, 'N/A', 'Bharathiar University', 'https://tngasa.com/govt-arts-science-college-kangeyam/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000378', 11.0626738, 77.636227, 'Tiruppur District', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20and%20Science%20College%2C%20Kangeyam%2C%20Kangeyam%2C%20Tiruppur%20District%2C%20Tamil%20Nadu%20638108', TRUE);
+
+-- Seeding Government Arts College (Autonomous), Salem
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000379', 'arts-salem-government-arts-college-autonomous', 'Government Arts College (Autonomous), Salem', 'Arts & Science', 'Salem', 'Salem', 'Cherry Road, Kumarasamypatty, Salem, Tamil Nadu 636007', 1857, 'NAAC A', 'Periyar University', 'https://collegedunia.com/college/1453-government-arts-college-salem', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000379', 11.663557, 78.1590823, 'Salem', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20College%20%28Autonomous%29%2C%20Salem%2C%20Cherry%20Road%2C%20Kumarasamypatty%2C%20Salem%2C%20Tamil%20Nadu%20636007', TRUE);
+
+-- Seeding Government Arts College for Women, Salem
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000380', 'arts-salem-government-arts-college-for', 'Government Arts College for Women, Salem', 'Arts & Science', 'Salem', 'Salem', 'Yercaud Main Road, Periyakollappatty, Salem, Tamil Nadu 636008', 1972, 'NAAC A', 'Periyar University', 'https://govtwomencollegeslm8.org/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000380', 11.663557, 78.1590823, 'Salem', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20College%20for%20Women%2C%20Salem%2C%20Yercaud%20Main%20Road%2C%20Periyakollappatty%2C%20Salem%2C%20Tamil%20Nadu%20636008', TRUE);
+
+-- Seeding Vysya College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000381', 'arts-salem-vysya-college', 'Vysya College', 'Arts & Science', 'Salem', 'Salem', 'Ramakrishnapuram, Masinaickenpatty, Ayodhiyapattinam (Po.), Salem, Tamil Nadu 636103', NULL, 'NAAC Accredited', 'Periyar University', 'https://www.vysyainfo.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000381', 11.6683334, 78.22264, 'Salem', 'https://www.google.com/maps/search/?api=1&query=Vysya%20College%2C%20Ramakrishnapuram%2C%20Masinaickenpatty%2C%20Ayodhiyapattinam%20%28Po.%29%2C%20Salem%2C%20Tamil%20Nadu%20636103', TRUE);
+
+-- Seeding AVS College of Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000382', 'arts-salem-avs-college-of-arts', 'AVS College of Arts & Science', 'Arts & Science', 'Salem', 'Salem', 'Attur Main Road, Ramalingapuram, Salem, Tamil Nadu 636106', 1995, 'N/A', 'Periyar University', 'http://www.avscollege.ac.in', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000382', 11.658878, 78.128522, 'Salem', 'https://www.google.com/maps/search/?api=1&query=AVS%20College%20of%20Arts%20%26%20Science%2C%20Attur%20Main%20Road%2C%20Ramalingapuram%2C%20Salem%2C%20Tamil%20Nadu%20636106', TRUE);
+
+-- Seeding Sona College of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000383', 'arts-salem-sona-college-of-arts', 'Sona College of Arts and Science', 'Arts & Science', 'Salem', 'Salem', 'Junction Main Road, Salem, Tamil Nadu 636005', NULL, 'N/A', 'Periyar University', 'https://campuspro.co.in/colleges/13976/sona-college-of-arts-and-science-salem', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000383', 11.6745, 78.1214, 'Salem', 'https://www.google.com/maps/search/?api=1&query=Sona%20College%20of%20Arts%20and%20Science%2C%20Junction%20Main%20Road%2C%20Salem%2C%20Tamil%20Nadu%20636005', TRUE);
+
+-- Seeding Padmavani Arts and Science College for Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000384', 'arts-salem-padmavani-arts-and-science', 'Padmavani Arts and Science College for Women', 'Arts & Science', 'Salem', 'Salem', 'Opp. Periyar University, Kottagoundampatti, Omalur Tk, Salem, Tamil Nadu 636011', NULL, 'N/A', 'Periyar University', 'https://padmavani.org/secretary_message.php', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000384', 11.676235, 78.155451, 'Salem', 'https://www.google.com/maps/search/?api=1&query=Padmavani%20Arts%20and%20Science%20College%20for%20Women%2C%20Opp.%20Periyar%20University%2C%20Kottagoundampatti%2C%20Omalur%20Tk%2C%20Salem%2C%20Tamil%20Nadu%20636011', TRUE);
+
+-- Seeding Jairam Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000385', 'arts-salem-jairam-arts-and-science', 'Jairam Arts and Science College', 'Arts & Science', 'Salem', 'Salem', 'Near Bharathi Vidhyalaya Hr. Sec. School, Chinnathirupathi, Hastampatty, Salem, Tamil Nadu 636008', 2001, 'N/A', 'Periyar University', 'https://dial4college.com/college/jairam-arts-and-scinence-college-salem', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000385', 11.677294, 78.130444, 'Salem', 'https://www.google.com/maps/search/?api=1&query=Jairam%20Arts%20and%20Science%20College%2C%20Near%20Bharathi%20Vidhyalaya%20Hr.%20Sec.%20School%2C%20Chinnathirupathi%2C%20Hastampatty%2C%20Salem%2C%20Tamil%20Nadu%20636008', TRUE);
+
+-- Seeding Government Arts College, Udhagamandalam (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000386', 'arts-the-nilgiris-government-arts-college-udhagamandalam', 'Government Arts College, Udhagamandalam (Autonomous)', 'Arts & Science', 'The Nilgiris', 'The Nilgiris', 'Stone House Hill, Udhagamandalam, The Nilgiris, Tamil Nadu 643002', 1955, 'NAAC A', 'Bharathiar University', 'https://gacooty.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000386', 11.4119419, 76.7123932, 'The Nilgiris', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20College%2C%20Udhagamandalam%20%28Autonomous%29%2C%20Stone%20House%20Hill%2C%20Udhagamandalam%2C%20The%20Nilgiris%2C%20Tamil%20Nadu%20643002', TRUE);
+
+-- Seeding Providence College for Women, Coonoor
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000387', 'arts-the-nilgiris-providence-college-for-women', 'Providence College for Women, Coonoor', 'Arts & Science', 'The Nilgiris', 'The Nilgiris', 'Springfield Post, Bandhisola, Coonoor, The Nilgiris, Tamil Nadu 643104', 1966, 'NAAC Accredited', 'Bharathiar University', 'https://collegedunia.com/college/55626-providence-college-for-women-pcfw-coonoor', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000387', 11.396692, 76.698963, 'The Nilgiris', 'https://www.google.com/maps/search/?api=1&query=Providence%20College%20for%20Women%2C%20Coonoor%2C%20Springfield%20Post%2C%20Bandhisola%2C%20Coonoor%2C%20The%20Nilgiris%2C%20Tamil%20Nadu%20643104', TRUE);
+
+-- Seeding Government Arts and Science College, Gudalur
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000388', 'arts-the-nilgiris-government-arts-and-science', 'Government Arts and Science College, Gudalur', 'Arts & Science', 'The Nilgiris', 'The Nilgiris', 'Amaikulam, Puliamparai Post, Gudalur, The Nilgiris, Tamil Nadu 643213', 2003, 'N/A', 'Bharathiar University', 'https://tngasa.com/government-arts-and-science-college-gudalur/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000388', 10.7511627, 79.1143366, 'The Nilgiris', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20and%20Science%20College%2C%20Gudalur%2C%20Amaikulam%2C%20Puliamparai%20Post%2C%20Gudalur%2C%20The%20Nilgiris%2C%20Tamil%20Nadu%20643213', TRUE);
+
+-- Seeding Emerald Heights College for Women, Ooty
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000389', 'arts-the-nilgiris-emerald-heights-college-for', 'Emerald Heights College for Women, Ooty', 'Arts & Science', 'The Nilgiris', 'The Nilgiris', 'Fingerpost, Udhagamandalam, The Nilgiris, Tamil Nadu 643006', 1969, 'N/A', 'Bharathiar University', 'https://www.ehcfw.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000389', 11.4162267, 76.6744365, 'The Nilgiris', 'https://www.google.com/maps/search/?api=1&query=Emerald%20Heights%20College%20for%20Women%2C%20Ooty%2C%20Fingerpost%2C%20Udhagamandalam%2C%20The%20Nilgiris%2C%20Tamil%20Nadu%20643006', TRUE);
+
+-- Seeding Nilgiri College of Arts and Science, Thaloor
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000390', 'arts-the-nilgiris-nilgiri-college-of-arts', 'Nilgiri College of Arts and Science, Thaloor', 'Arts & Science', 'The Nilgiris', 'The Nilgiris', 'Thaloor, Konnachal, The Nilgiris, Tamil Nadu 643239', 2012, 'N/A', 'Bharathiar University', 'https://www.nilgiricollege.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000390', 11.5848071, 76.2598352, 'The Nilgiris', 'https://www.google.com/maps/search/?api=1&query=Nilgiri%20College%20of%20Arts%20and%20Science%2C%20Thaloor%2C%20Thaloor%2C%20Konnachal%2C%20The%20Nilgiris%2C%20Tamil%20Nadu%20643239', TRUE);
+
+-- Seeding Government Arts and Science College, Coonoor
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000391', 'arts-the-nilgiris-government-arts-and-science-coonoor', 'Government Arts and Science College, Coonoor', 'Arts & Science', 'The Nilgiris District', 'The Nilgiris', 'Coonoor, The Nilgiris District, Tamil Nadu 643101', NULL, 'N/A', 'Bharathiar University', 'https://tngasa.com/government-arts-and-science-college-coonoor/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000391', 11.3482198, 76.7956641, 'The Nilgiris District', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20and%20Science%20College%2C%20Coonoor%2C%20Coonoor%2C%20The%20Nilgiris%20District%2C%20Tamil%20Nadu%20643101', TRUE);
+
+-- Seeding Arignar Anna Government Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000392', 'arts-namakkal-arignar-anna-government-arts', 'Arignar Anna Government Arts College', 'Arts & Science', 'Namakkal', 'Namakkal', 'Mohanur Road, Namakkal, Tamil Nadu 637001', 1968, 'NAAC A', 'Periyar University', 'https://www.collegedunia.com/college/1454-arignar-anna-government-arts-college-namakkal', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000392', 11.9485, 79.5012, 'Namakkal', 'https://www.google.com/maps/search/?api=1&query=Arignar%20Anna%20Government%20Arts%20College%2C%20Mohanur%20Road%2C%20Namakkal%2C%20Tamil%20Nadu%20637001', TRUE);
+
+-- Seeding K.S.R. College of Arts and Science (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000393', 'arts-namakkal-ksr-college-of-arts', 'K.S.R. College of Arts and Science (Autonomous)', 'Arts & Science', 'Namakkal District', 'Namakkal', 'K.S.R. Kalvi Nagar, Tiruchengode, Namakkal District, Tamil Nadu 637215', 1995, 'NAAC A', 'Periyar University', 'https://www.ksrcas.edu.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000393', 11.3541, 77.8212, 'Namakkal District', 'https://www.google.com/maps/search/?api=1&query=K.S.R.%20College%20of%20Arts%20and%20Science%20%28Autonomous%29%2C%20K.S.R.%20Kalvi%20Nagar%2C%20Tiruchengode%2C%20Namakkal%20District%2C%20Tamil%20Nadu%20637215', TRUE);
+
+-- Seeding Muthayammal College of Arts and Science (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000394', 'arts-namakkal-muthayammal-college-of-arts', 'Muthayammal College of Arts and Science (Autonomous)', 'Arts & Science', 'Namakkal District', 'Namakkal', 'Kamaraj Nagar, Rasipuram, Namakkal District, Tamil Nadu 637408', 1994, 'NAAC Accredited', 'Periyar University', 'https://www.muthayammal.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000394', 11.4414308, 78.1499981, 'Namakkal District', 'https://www.google.com/maps/search/?api=1&query=Muthayammal%20College%20of%20Arts%20and%20Science%20%28Autonomous%29%2C%20Kamaraj%20Nagar%2C%20Rasipuram%2C%20Namakkal%20District%2C%20Tamil%20Nadu%20637408', TRUE);
+
+-- Seeding Namakkal Kavignar Ramalingam Government Arts College for Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000395', 'arts-namakkal-namakkal-kavignar-ramalingam-government', 'Namakkal Kavignar Ramalingam Government Arts College for Women', 'Arts & Science', 'Namakkal', 'Namakkal', 'Trichy Main Road, Namakkal, Tamil Nadu 637001', 1969, 'N/A', 'Periyar University', 'https://collegedunia.com/college/1455-namakkal-kavignar-ramalingam-government-arts-college-for-women-namakkal', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000395', 11.2124465, 78.1720257, 'Namakkal', 'https://www.google.com/maps/search/?api=1&query=Namakkal%20Kavignar%20Ramalingam%20Government%20Arts%20College%20for%20Women%2C%20Trichy%20Main%20Road%2C%20Namakkal%2C%20Tamil%20Nadu%20637001', TRUE);
+
+-- Seeding Vivekanandha College of Arts and Sciences for Women (VICAS)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000396', 'arts-namakkal-vivekanandha-college-of-arts', 'Vivekanandha College of Arts and Sciences for Women (VICAS)', 'Arts & Science', 'Namakkal District', 'Namakkal', 'Elayampalayam, Tiruchengode, Namakkal District, Tamil Nadu 637205', NULL, 'N/A', 'Periyar University', 'https://vicas.org/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000396', 11.3618723, 78.0154065, 'Namakkal District', 'https://www.google.com/maps/search/?api=1&query=Vivekanandha%20College%20of%20Arts%20and%20Sciences%20for%20Women%20%28VICAS%29%2C%20Elayampalayam%2C%20Tiruchengode%2C%20Namakkal%20District%2C%20Tamil%20Nadu%20637205', TRUE);
+
+-- Seeding Selvamm Arts & Science College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000397', 'arts-salem-selvamm-arts-science-college', 'Selvamm Arts & Science College (Autonomous)', 'Arts & Science', 'Namakkal', 'Salem', 'Salem Road, Pappinaickenpatti Post, Namakkal, Tamil Nadu 637003', 2000, 'N/A', 'Periyar University', 'https://selvamm.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000397', 11.675371, 78.126934, 'Namakkal', 'https://www.google.com/maps/search/?api=1&query=Selvamm%20Arts%20%26%20Science%20College%20%28Autonomous%29%2C%20Salem%20Road%2C%20Pappinaickenpatti%20Post%2C%20Namakkal%2C%20Tamil%20Nadu%20637003', TRUE);
+
+-- Seeding Mahendra Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000398', 'arts-namakkal-mahendra-arts-and-science', 'Mahendra Arts and Science College', 'Arts & Science', 'Namakkal District', 'Namakkal', 'Kalippatti, Tiruchengode Taluk, Namakkal District, Tamil Nadu 637501', NULL, 'N/A', 'Periyar University', 'https://mahendra.org/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000398', 11.5112305, 78.0344287, 'Namakkal District', 'https://www.google.com/maps/search/?api=1&query=Mahendra%20Arts%20and%20Science%20College%2C%20Kalippatti%2C%20Tiruchengode%20Taluk%2C%20Namakkal%20District%2C%20Tamil%20Nadu%20637501', TRUE);
+
+-- Seeding Kandaswami Kandar's College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000399', 'arts-namakkal-kandaswami-kandars-college', 'Kandaswami Kandar''s College', 'Arts & Science', 'Namakkal District', 'Namakkal', 'Velur, Namakkal District, Tamil Nadu 638182', 1962, 'N/A', 'Periyar University', 'https://kkcvelur.edu.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000399', 11.1864537, 77.95902, 'Namakkal District', 'https://www.google.com/maps/search/?api=1&query=Kandaswami%20Kandar%27s%20College%2C%20Velur%2C%20Namakkal%20District%2C%20Tamil%20Nadu%20638182', TRUE);
+
+-- Seeding Government Arts College for Men, Krishnagiri
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000400', 'arts-krishnagiri-government-arts-college-for', 'Government Arts College for Men, Krishnagiri', 'Arts & Science', 'Krishnagiri', 'Krishnagiri', 'Krishnagiri, Tamil Nadu 635001', NULL, 'N/A', 'Periyar University', 'https://www.gacmenkrishnagiri.org/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000400', 12.5152075, 78.0093769, 'Krishnagiri', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20College%20for%20Men%2C%20Krishnagiri%2C%20Krishnagiri%2C%20Tamil%20Nadu%20635001', TRUE);
+
+-- Seeding Annai Sathiya Government Arts College for Women, Krishnagiri
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000401', 'arts-krishnagiri-annai-sathiya-government-arts', 'Annai Sathiya Government Arts College for Women, Krishnagiri', 'Arts & Science', 'Krishnagiri', 'Krishnagiri', 'Near District Sports Stadium, Krishnagiri, Tamil Nadu 635001', NULL, 'N/A', 'Periyar University', 'https://krishnagiri.nic.in/public-utility-category/colleges/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000401', 12.524, 78.225857, 'Krishnagiri', 'https://www.google.com/maps/search/?api=1&query=Annai%20Sathiya%20Government%20Arts%20College%20for%20Women%2C%20Krishnagiri%2C%20Near%20District%20Sports%20Stadium%2C%20Krishnagiri%2C%20Tamil%20Nadu%20635001', TRUE);
+
+-- Seeding Government Arts and Science College, Hosur
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000402', 'arts-krishnagiri-government-arts-and-science', 'Government Arts and Science College, Hosur', 'Arts & Science', 'Hosur', 'Krishnagiri', 'Midigarapalli Rd, Barath Nagar, Hosur, Tamil Nadu 635109', NULL, 'N/A', 'Periyar University', 'https://www.gaschosur.edu.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000402', 12.535936, 78.213343, 'Hosur', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20and%20Science%20College%2C%20Hosur%2C%20Midigarapalli%20Rd%2C%20Barath%20Nagar%2C%20Hosur%2C%20Tamil%20Nadu%20635109', TRUE);
+
+-- Seeding Government Arts and Science College for Women, Bargur
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000403', 'arts-krishnagiri-government-arts-and-science-bargur', 'Government Arts and Science College for Women, Bargur', 'Arts & Science', 'Krishnagiri District', 'Krishnagiri', 'Bargur, Krishnagiri District, Tamil Nadu 635104', 1994, 'N/A', 'Periyar University', 'http://www.gascwbgr.org/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000403', 12.5425826, 78.3567173, 'Krishnagiri District', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20and%20Science%20College%20for%20Women%2C%20Bargur%2C%20Bargur%2C%20Krishnagiri%20District%2C%20Tamil%20Nadu%20635104', TRUE);
+
+-- Seeding M.G.R. College of Arts and Science, Hosur
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000404', 'arts-krishnagiri-mgr-college-of-arts', 'M.G.R. College of Arts and Science, Hosur', 'Arts & Science', 'Krishnagiri District', 'Krishnagiri', 'Dr. M.G.R. Nagar, Hosur, Krishnagiri District, Tamil Nadu 635109', 1988, 'NAAC A', 'Periyar University', 'https://mgrcollege.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000404', 12.529117, 78.231838, 'Krishnagiri District', 'https://www.google.com/maps/search/?api=1&query=M.G.R.%20College%20of%20Arts%20and%20Science%2C%20Hosur%2C%20Dr.%20M.G.R.%20Nagar%2C%20Hosur%2C%20Krishnagiri%20District%2C%20Tamil%20Nadu%20635109', TRUE);
+
+-- Seeding Sri Vijay Vidyalaya College of Arts & Science, Bargur
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000405', 'arts-krishnagiri-sri-vijay-vidyalaya-college', 'Sri Vijay Vidyalaya College of Arts & Science, Bargur', 'Arts & Science', 'Krishnagiri District', 'Krishnagiri', 'Kandhikuppam, Bargur, Krishnagiri District, Tamil Nadu 635108', 2009, 'N/A', 'Periyar University', 'https://www.svvcaskgi.com/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000405', 12.5434046, 78.3109943, 'Krishnagiri District', 'https://www.google.com/maps/search/?api=1&query=Sri%20Vijay%20Vidyalaya%20College%20of%20Arts%20%26%20Science%2C%20Bargur%2C%20Kandhikuppam%2C%20Bargur%2C%20Krishnagiri%20District%2C%20Tamil%20Nadu%20635108', TRUE);
+
+-- Seeding Gonzaga College of Arts and Science for Women, Elathagiri
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000406', 'arts-krishnagiri-gonzaga-college-of-arts', 'Gonzaga College of Arts and Science for Women, Elathagiri', 'Arts & Science', 'Krishnagiri District', 'Krishnagiri', 'Kathampallam, Elathagiri, Krishnagiri District, Tamil Nadu 635108', 2009, 'N/A', 'Periyar University', 'https://gonzagacollege.edu.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000406', 12.539214, 78.221856, 'Krishnagiri District', 'https://www.google.com/maps/search/?api=1&query=Gonzaga%20College%20of%20Arts%20and%20Science%20for%20Women%2C%20Elathagiri%2C%20Kathampallam%2C%20Elathagiri%2C%20Krishnagiri%20District%2C%20Tamil%20Nadu%20635108', TRUE);
+
+-- Seeding Krishna Arts and Science College, Kattinayanapalli
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000407', 'arts-krishnagiri-krishna-arts-and-science', 'Krishna Arts and Science College, Kattinayanapalli', 'Arts & Science', 'Krishnagiri', 'Krishnagiri', 'Kattinayanapalli, Near Govt. Arts College, Krishnagiri, Tamil Nadu 635001', 2005, 'N/A', 'Periyar University', 'https://www.krishnacas.com/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000407', 12.541003, 78.212067, 'Krishnagiri', 'https://www.google.com/maps/search/?api=1&query=Krishna%20Arts%20and%20Science%20College%2C%20Kattinayanapalli%2C%20Kattinayanapalli%2C%20Near%20Govt.%20Arts%20College%2C%20Krishnagiri%2C%20Tamil%20Nadu%20635001', TRUE);
+
+-- Seeding Erode Arts and Science College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000408', 'arts-erode-erode-arts-and-science', 'Erode Arts and Science College (Autonomous)', 'Arts & Science', 'Erode', 'Erode', '#205, Chennimalai Road, Rangampalayam, Erode, Tamil Nadu 638009', 1972, 'NAAC A', 'Bharathiar University', 'http://www.easc.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000408', 11.3002956, 77.6984443, 'Erode', 'https://www.google.com/maps/search/?api=1&query=Erode%20Arts%20and%20Science%20College%20%28Autonomous%29%2C%20%23205%2C%20Chennimalai%20Road%2C%20Rangampalayam%2C%20Erode%2C%20Tamil%20Nadu%20638009', TRUE);
+
+-- Seeding Kongu Arts and Science College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000409', 'arts-erode-kongu-arts-and-science', 'Kongu Arts and Science College (Autonomous)', 'Arts & Science', 'Erode', 'Erode', 'Kathirampatti Post, Nanjanapuram, Erode, Tamil Nadu 638107', NULL, 'N/A', 'Bharathiar University', 'https://kasc.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000409', 11.322237, 77.703006, 'Erode', 'https://www.google.com/maps/search/?api=1&query=Kongu%20Arts%20and%20Science%20College%20%28Autonomous%29%2C%20Kathirampatti%20Post%2C%20Nanjanapuram%2C%20Erode%2C%20Tamil%20Nadu%20638107', TRUE);
+
+-- Seeding Vellalar College for Women (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000410', 'arts-erode-vellalar-college-for-women', 'Vellalar College for Women (Autonomous)', 'Arts & Science', 'P.O. Erode', 'Erode', 'Maruthi Nagar, Thindal, P.O. Erode, Tamil Nadu 638012', 1970, 'N/A', 'Bharathiar University', 'https://www.vcw.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000410', 11.3124, 77.7123, 'P.O. Erode', 'https://www.google.com/maps/search/?api=1&query=Vellalar%20College%20for%20Women%20%28Autonomous%29%2C%20Maruthi%20Nagar%2C%20Thindal%2C%20P.O.%20Erode%2C%20Tamil%20Nadu%20638012', TRUE);
+
+-- Seeding Gobi Arts and Science College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000411', 'arts-erode-gobi-arts-and-science', 'Gobi Arts and Science College (Autonomous)', 'Arts & Science', 'Erode District', 'Erode', 'Karattadipalayam Post, Gobichettipalayam, Erode District, Tamil Nadu 638453', 1968, 'N/A', 'Bharathiar University', 'https://www.gascgobi.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000411', 11.4492046, 77.4031518, 'Erode District', 'https://www.google.com/maps/search/?api=1&query=Gobi%20Arts%20and%20Science%20College%20%28Autonomous%29%2C%20Karattadipalayam%20Post%2C%20Gobichettipalayam%2C%20Erode%20District%2C%20Tamil%20Nadu%20638453', TRUE);
+
+-- Seeding Sri Vasavi College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000412', 'arts-erode-sri-vasavi-college', 'Sri Vasavi College', 'Arts & Science', 'Erode', 'Erode', 'Vasavi College Post, Erode, Tamil Nadu 638316', 1967, 'N/A', 'Bharathiar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000412', 11.331275, 77.698743, 'Erode', 'https://www.google.com/maps/search/?api=1&query=Sri%20Vasavi%20College%2C%20Vasavi%20College%20Post%2C%20Erode%2C%20Tamil%20Nadu%20638316', TRUE);
+
+-- Seeding Chikkaiah Naicker College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000413', 'arts-erode-chikkaiah-naicker-college', 'Chikkaiah Naicker College', 'Arts & Science', 'Erode', 'Erode', 'Veerappanchatram, Erode, Tamil Nadu 638004', NULL, 'N/A', 'Bharathiar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000413', 11.325663, 77.735053, 'Erode', 'https://www.google.com/maps/search/?api=1&query=Chikkaiah%20Naicker%20College%2C%20Veerappanchatram%2C%20Erode%2C%20Tamil%20Nadu%20638004', TRUE);
+
+-- Seeding Nandha Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000414', 'arts-erode-nandha-arts-and-science', 'Nandha Arts and Science College', 'Arts & Science', 'Erode', 'Erode', 'Perundurai Main Road, Erode, Tamil Nadu 638052', NULL, 'N/A', 'Bharathiar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000414', 11.326178, 77.721137, 'Erode', 'https://www.google.com/maps/search/?api=1&query=Nandha%20Arts%20and%20Science%20College%2C%20Perundurai%20Main%20Road%2C%20Erode%2C%20Tamil%20Nadu%20638052', TRUE);
+
+-- Seeding Bharathidasan College of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000415', 'arts-erode-bharathidasan-college-of-arts', 'Bharathidasan College of Arts and Science', 'Arts & Science', 'Erode', 'Erode', 'Ellispettai, Pallapalayam, Erode, Tamil Nadu 638116', NULL, 'N/A', 'Bharathiar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000415', 11.322187, 77.728873, 'Erode', 'https://www.google.com/maps/search/?api=1&query=Bharathidasan%20College%20of%20Arts%20and%20Science%2C%20Ellispettai%2C%20Pallapalayam%2C%20Erode%2C%20Tamil%20Nadu%20638116', TRUE);
+
+-- Seeding PSG College of Arts and Science (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000416', 'arts-coimbatore-psg-college-of-arts', 'PSG College of Arts and Science (Autonomous)', 'Arts & Science', 'Coimbatore', 'Coimbatore', 'Civil Aerodrome Post, Avinashi Road, Coimbatore, Tamil Nadu 641014', 1947, 'NAAC A++', 'Bharathiar University', 'https://www.psgcas.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000416', 11.0326883, 77.0345773, 'Coimbatore', 'https://www.google.com/maps/search/?api=1&query=PSG%20College%20of%20Arts%20and%20Science%20%28Autonomous%29%2C%20Civil%20Aerodrome%20Post%2C%20Avinashi%20Road%2C%20Coimbatore%2C%20Tamil%20Nadu%20641014', TRUE);
+
+-- Seeding Sri Krishna Arts and Science College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000417', 'arts-coimbatore-sri-krishna-arts-and', 'Sri Krishna Arts and Science College (Autonomous)', 'Arts & Science', 'Coimbatore', 'Coimbatore', 'Kuniamuthur, Coimbatore, Tamil Nadu 641008', 1997, 'NAAC A+', 'Bharathiar University', 'https://www.skasc.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000417', 10.9378137, 76.9590823, 'Coimbatore', 'https://www.google.com/maps/search/?api=1&query=Sri%20Krishna%20Arts%20and%20Science%20College%20%28Autonomous%29%2C%20Kuniamuthur%2C%20Coimbatore%2C%20Tamil%20Nadu%20641008', TRUE);
+
+-- Seeding Kongunadu Arts and Science College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000418', 'arts-coimbatore-kongunadu-arts-and-science', 'Kongunadu Arts and Science College (Autonomous)', 'Arts & Science', 'Coimbatore', 'Coimbatore', 'G.N. Mills Post, Coimbatore, Tamil Nadu 641029', 1973, 'NAAC A+', 'Bharathiar University', 'https://www.kongunaducollege.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000418', 11.0599857, 76.9483963, 'Coimbatore', 'https://www.google.com/maps/search/?api=1&query=Kongunadu%20Arts%20and%20Science%20College%20%28Autonomous%29%2C%20G.N.%20Mills%20Post%2C%20Coimbatore%2C%20Tamil%20Nadu%20641029', TRUE);
+
+-- Seeding Dr. N.G.P. Arts and Science College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000419', 'arts-coimbatore-dr-ngp-arts-and', 'Dr. N.G.P. Arts and Science College (Autonomous)', 'Arts & Science', 'Coimbatore', 'Coimbatore', 'Dr. N.G.P. Nagar, Kalapatti Road, Coimbatore, Tamil Nadu 641048', 1997, 'NAAC A+', 'Bharathiar University', 'https://www.drngpasc.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000419', 11.0613001, 77.034357, 'Coimbatore', 'https://www.google.com/maps/search/?api=1&query=Dr.%20N.G.P.%20Arts%20and%20Science%20College%20%28Autonomous%29%2C%20Dr.%20N.G.P.%20Nagar%2C%20Kalapatti%20Road%2C%20Coimbatore%2C%20Tamil%20Nadu%20641048', TRUE);
+
+-- Seeding PSGR Krishnammal College for Women (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000420', 'arts-coimbatore-psgr-krishnammal-college-for', 'PSGR Krishnammal College for Women (Autonomous)', 'Arts & Science', 'Coimbatore', 'Coimbatore', 'Peelamedu, Coimbatore, Tamil Nadu 641004', 1956, 'NAAC A++', 'Bharathiar University', 'https://www.psgrkcw.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000420', 11.027466, 77.006984, 'Coimbatore', 'https://www.google.com/maps/search/?api=1&query=PSGR%20Krishnammal%20College%20for%20Women%20%28Autonomous%29%2C%20Peelamedu%2C%20Coimbatore%2C%20Tamil%20Nadu%20641004', TRUE);
+
+-- Seeding Sri Ramakrishna College of Arts and Science (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000421', 'arts-coimbatore-sri-ramakrishna-college-of', 'Sri Ramakrishna College of Arts and Science (Autonomous)', 'Arts & Science', 'Coimbatore', 'Coimbatore', 'Nava India, Avinashi Road, Coimbatore, Tamil Nadu 641006', 1987, 'NAAC A', 'Bharathiar University', 'https://www.srcas.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000421', 11.012328, 76.960809, 'Coimbatore', 'https://www.google.com/maps/search/?api=1&query=Sri%20Ramakrishna%20College%20of%20Arts%20and%20Science%20%28Autonomous%29%2C%20Nava%20India%2C%20Avinashi%20Road%2C%20Coimbatore%2C%20Tamil%20Nadu%20641006', TRUE);
+
+-- Seeding Hindusthan College of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000422', 'arts-coimbatore-hindusthan-college-of-arts', 'Hindusthan College of Arts and Science', 'Arts & Science', 'Coimbatore', 'Coimbatore', 'Hindusthan Gardens, Behind Avanthi Petrol Bunk, Pollachi Highway, Coimbatore, Tamil Nadu 641032', 1998, 'NAAC A', 'Bharathiar University', 'https://www.hicas.ac.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000422', 11.032076, 76.95853, 'Coimbatore', 'https://www.google.com/maps/search/?api=1&query=Hindusthan%20College%20of%20Arts%20and%20Science%2C%20Hindusthan%20Gardens%2C%20Behind%20Avanthi%20Petrol%20Bunk%2C%20Pollachi%20Highway%2C%20Coimbatore%2C%20Tamil%20Nadu%20641032', TRUE);
+
+-- Seeding Rathinam College of Arts and Science (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000423', 'arts-coimbatore-rathinam-college-of-arts', 'Rathinam College of Arts and Science (Autonomous)', 'Arts & Science', 'Coimbatore', 'Coimbatore', 'Rathinam Techzone, Pollachi Road, Eachanari, Coimbatore, Tamil Nadu 641021', NULL, 'NAAC A', 'Bharathiar University', 'https://www.rathinamcollege.edu.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000423', 11.027243, 76.957564, 'Coimbatore', 'https://www.google.com/maps/search/?api=1&query=Rathinam%20College%20of%20Arts%20and%20Science%20%28Autonomous%29%2C%20Rathinam%20Techzone%2C%20Pollachi%20Road%2C%20Eachanari%2C%20Coimbatore%2C%20Tamil%20Nadu%20641021', TRUE);
+
+-- Seeding Arignar Anna Government Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000424', 'arts-villupuram-arignar-anna-government-arts', 'Arignar Anna Government Arts College', 'Arts & Science', 'Villupuram', 'Villupuram', 'College Road, SVS Avenue, Villupuram, Tamil Nadu 605602', NULL, 'N/A', 'Thiruvalluvar University', 'https://www.aagacvpm.edu.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000424', 11.9485, 79.5012, 'Villupuram', 'https://www.google.com/maps/search/?api=1&query=Arignar%20Anna%20Government%20Arts%20College%2C%20College%20Road%2C%20SVS%20Avenue%2C%20Villupuram%2C%20Tamil%20Nadu%20605602', TRUE);
+
+-- Seeding Theivanai Ammal College for Women (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000425', 'arts-villupuram-theivanai-ammal-college-for', 'Theivanai Ammal College for Women (Autonomous)', 'Arts & Science', 'Villupuram', 'Villupuram', 'Trichy Trunk Road, Villupuram, Tamil Nadu 605602', NULL, 'N/A', 'Thiruvalluvar University / Annamalai University', 'https://www.tacw.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000425', 11.9284, 79.4954, 'Villupuram', 'https://www.google.com/maps/search/?api=1&query=Theivanai%20Ammal%20College%20for%20Women%20%28Autonomous%29%2C%20Trichy%20Trunk%20Road%2C%20Villupuram%2C%20Tamil%20Nadu%20605602', TRUE);
+
+-- Seeding E. S. Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000426', 'arts-villupuram-e-s-arts-and', 'E. S. Arts and Science College', 'Arts & Science', 'Villupuram', 'Villupuram', 'R.S. No: 355/1, Ellischatram Road, Vazhudhareddy Village, Kandamanadi Post, Villupuram, Tamil Nadu 605401', NULL, 'N/A', 'Thiruvalluvar University', 'https://esasc.in/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000426', 11.9421, 79.5214, 'Villupuram', 'https://www.google.com/maps/search/?api=1&query=E.%20S.%20Arts%20and%20Science%20College%2C%20R.S.%20No%3A%20355/1%2C%20Ellischatram%20Road%2C%20Vazhudhareddy%20Village%2C%20Kandamanadi%20Post%2C%20Villupuram%2C%20Tamil%20Nadu%20605401', TRUE);
+
+-- Seeding Dr. R.K. Shanmugam College of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000427', 'arts-villupuram-dr-rk-shanmugam-college', 'Dr. R.K. Shanmugam College of Arts and Science', 'Arts & Science', 'Kallakurichi / Villupuram Region', 'Villupuram', 'Attur Main Road, Indili, Kallakurichi / Villupuram Region, Tamil Nadu 606213', NULL, 'N/A', 'Annamalai University (Permanently Affiliated)', 'https://rkscollege.com/', TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000427', 11.7285, 78.9624, 'Kallakurichi / Villupuram Region', 'https://www.google.com/maps/search/?api=1&query=Dr.%20R.K.%20Shanmugam%20College%20of%20Arts%20and%20Science%2C%20Attur%20Main%20Road%2C%20Indili%2C%20Kallakurichi%20/%20Villupuram%20Region%2C%20Tamil%20Nadu%20606213', TRUE);
+
+-- Seeding Thirukovilur College of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000428', 'arts-villupuram-thirukovilur-college-of-arts', 'Thirukovilur College of Arts and Science', 'Arts & Science', 'Villupuram District', 'Villupuram', 'Arul Nagar, Keelathalanur, Tirukoilur, Villupuram District, Tamil Nadu 605757', 1999, 'N/A', 'Annamalai University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000428', 11.9612, 79.2012, 'Villupuram District', 'https://www.google.com/maps/search/?api=1&query=Thirukovilur%20College%20of%20Arts%20and%20Science%2C%20Arul%20Nagar%2C%20Keelathalanur%2C%20Tirukoilur%2C%20Villupuram%20District%2C%20Tamil%20Nadu%20605757', TRUE);
+
+-- Seeding Government Arts and Science College, Thiruvennainallur
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000429', 'arts-villupuram-government-arts-and-science', 'Government Arts and Science College, Thiruvennainallur', 'Arts & Science', 'Villupuram District', 'Villupuram', 'Thiruvennainallur, Villupuram District, Tamil Nadu 607203', NULL, 'N/A', 'Annamalai University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000429', 11.8754, 79.4812, 'Villupuram District', 'https://www.google.com/maps/search/?api=1&query=Government%20Arts%20and%20Science%20College%2C%20Thiruvennainallur%2C%20Thiruvennainallur%2C%20Villupuram%20District%2C%20Tamil%20Nadu%20607203', TRUE);
+
+-- Seeding Joseph Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000430', 'arts-villupuram-joseph-arts-and-science', 'Joseph Arts and Science College', 'Arts & Science', 'Villupuram District', 'Villupuram', 'Thirunavalur, Mandhakarai, Villupuram District, Tamil Nadu 607204', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000430', 11.7512, 79.4214, 'Villupuram District', 'https://www.google.com/maps/search/?api=1&query=Joseph%20Arts%20and%20Science%20College%2C%20Thirunavalur%2C%20Mandhakarai%2C%20Villupuram%20District%2C%20Tamil%20Nadu%20607204', TRUE);
+
+-- Seeding Swami Vivekananda Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000431', 'arts-villupuram-swami-vivekananda-arts-and', 'Swami Vivekananda Arts and Science College', 'Arts & Science', 'Villupuram District', 'Villupuram', 'Mundiyampakkam, Villupuram District, Tamil Nadu 605202', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000431', 11.9785, 79.4912, 'Villupuram District', 'https://www.google.com/maps/search/?api=1&query=Swami%20Vivekananda%20Arts%20and%20Science%20College%2C%20Mundiyampakkam%2C%20Villupuram%20District%2C%20Tamil%20Nadu%20605202', TRUE);
+
+-- Seeding Alagappa University (Cuddalore Campus)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000432', 'arts-cuddalore-alagappa', 'Alagappa University (Cuddalore Campus)', 'Arts & Science', 'Cuddalore', 'Cuddalore', 'Nethaji Road, Manjakkuppam, Cuddalore, Tamil Nadu', NULL, 'N/A', 'Alagappa University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000432', 11.7512, 79.7624, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Alagappa+University+Nethaji+Road+Manjakkuppam+Cuddalore', TRUE);
+
+-- Seeding B.Padmanaban Jayanthimala College Of Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000433', 'arts-cuddalore-padmanaban', 'B.Padmanaban Jayanthimala College Of Arts & Science', 'Arts & Science', 'Srimushnam', 'Cuddalore', 'Kozhai Nizangam, Srimushnam, Cuddalore, Tamil Nadu', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000433', 11.3986, 79.4092, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=B.Padmanaban+Jayanthimala+College+Of+Arts+Science+Srimushnam', TRUE);
+
+-- Seeding St. Joseph''s College Of Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000434', 'arts-cuddalore-st-josephs', 'St. Joseph''s College Of Arts & Science', 'Arts & Science', 'Cuddalore', 'Cuddalore', 'Main Road, Manjakkuppam, Cuddalore, Tamil Nadu 607001', 1991, 'NAAC A', 'Annamalai University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000434', 11.7586, 79.7692, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=St.+Josephs+College+Of+Arts+Science+Cuddalore', TRUE);
+
+-- Seeding Periyar Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000435', 'arts-cuddalore-periyar', 'Periyar Arts College', 'Arts & Science', 'Cuddalore', 'Cuddalore', 'Silver Beach Road, Near Devanampattinam, Cuddalore, Tamil Nadu 607001', 1964, 'N/A', 'Annamalai University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000435', 11.7450, 79.7820, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Periyar+Arts+College+Cuddalore', TRUE);
+
+-- Seeding Sri Raghavendra Arts And Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000436', 'arts-cuddalore-raghavendra', 'Sri Raghavendra Arts And Science College', 'Arts & Science', 'Killai', 'Cuddalore', 'East Coast Road, Killai, Cuddalore, Tamil Nadu 608102', NULL, 'N/A', 'Annamalai University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000436', 11.4691, 79.7744, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Sri+Raghavendra+Arts+And+Science+College+Killai', TRUE);
+
+-- Seeding Thiruvalluvar Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000437', 'arts-cuddalore-thiruvalluvar-kurinjipadi', 'Thiruvalluvar Arts & Science College', 'Arts & Science', 'Kurinjipadi', 'Cuddalore', 'Paacharapalayam Main Road, Kurinjipadi, Cuddalore, Tamil Nadu 607302', NULL, 'N/A', 'Annamalai University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000437', 11.5684, 79.5960, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Thiruvalluvar+Arts+Science+College+Kurinjipadi', TRUE);
+
+-- Seeding Krishnasamy College Of Science & Arts
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000438', 'arts-cuddalore-krishnasamy-varakalpattu', 'Krishnasamy College Of Science & Arts', 'Arts & Science', 'Varakalpattu', 'Cuddalore', 'Nellikuppam High Road, S Kumarapuram, Varakalpattu, Cuddalore, Tamil Nadu 607109', NULL, 'N/A', 'Annamalai University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000438', 11.7610, 79.7120, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Krishnasamy+College+Of+Science+Arts+Varakalpattu', TRUE);
+
+-- Seeding Government Arts And Science College, Perumulai
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000439', 'arts-cuddalore-govt-perumulai', 'Government Arts And Science College, Perumulai', 'Arts & Science', 'Perumulai', 'Cuddalore', 'Perumulai Road, Perumulai, Cuddalore, Tamil Nadu 608701', NULL, 'N/A', 'Annamalai University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000439', 11.5300, 79.1800, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Government+Arts+And+Science+College+Perumulai', TRUE);
+
+-- Seeding Dr S Ramadoss Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000440', 'arts-cuddalore-ramadoss', 'Dr S Ramadoss Arts & Science College', 'Arts & Science', 'Viruddhachalam', 'Cuddalore', 'Vijayamanagaram, Viruddhachalam, Cuddalore, Tamil Nadu 606104', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000440', 11.5034, 79.3242, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Dr+S+Ramadoss+Arts+Science+College+Viruddhachalam', TRUE);
+
+-- Seeding Mercy Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000441', 'arts-cuddalore-mercy', 'Mercy Arts and Science College', 'Arts & Science', 'Nanjalur', 'Cuddalore', 'Elanagur Road, Nanjalur, Cuddalore, Tamil Nadu 608302', NULL, 'N/A', 'Annamalai University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000441', 11.4312, 79.6204, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Mercy+Arts+and+Science+College+Nanjalur', TRUE);
+
+-- Seeding Sree Bhavani Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000442', 'arts-cuddalore-bhavani', 'Sree Bhavani Arts and Science College', 'Arts & Science', 'Kandapankurichi', 'Cuddalore', 'Kandapankurichi, Cuddalore, Tamil Nadu 606110', NULL, 'N/A', 'Annamalai University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000442', 11.5034, 79.3242, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Sree+Bhavani+Arts+and+Science+College+Kandapankurichi', TRUE);
+
+-- Seeding Krishnasamy College Of Arts & Management For Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000443', 'arts-cuddalore-krishnasamy-women', 'Krishnasamy College Of Arts & Management For Women', 'Arts & Science', 'Cuddalore', 'Cuddalore', 'S.Kumarapuram, Manjakkuppam, Cuddalore, Tamil Nadu 607001', NULL, 'N/A', 'Annamalai University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000443', 11.7510, 79.7620, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Krishnasamy+College+Of+Arts+Management+For+Women+Cuddalore', TRUE);
+
+-- Seeding Npv Arts And Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000444', 'arts-cuddalore-npv', 'Npv Arts And Science College', 'Arts & Science', 'Srimushnam', 'Cuddalore', 'Thenpathi, Srimushnam, Cuddalore, Tamil Nadu 608703', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000444', 11.3986, 79.4092, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Npv+Arts+And+Science+College+Srimushnam', TRUE);
+
+-- Seeding Thiruvallur Arts & Sciences College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000445', 'arts-cuddalore-thiruvallur-sciences', 'Thiruvallur Arts & Sciences College', 'Arts & Science', 'Kurinjipadi', 'Cuddalore', '5th Street, Kurinjipadi, Cuddalore, Tamil Nadu 607302', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000445', 11.5684, 79.5960, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Thiruvallur+Arts+Sciences+College+Kurinjipadi', TRUE);
+
+-- Seeding Aries Arts And Science College For Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000446', 'arts-cuddalore-aries-women', 'Aries Arts And Science College For Women', 'Arts & Science', 'Vadalur', 'Cuddalore', 'Near Karunkuzhi, Vadalur, Cuddalore, Tamil Nadu 607303', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000446', 11.5620, 79.5440, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Aries+Arts+And+Science+College+For+Women+Vadalur', TRUE);
+
+-- Seeding Shree Raghavendra Arts And Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000447', 'arts-cuddalore-raghavendra-chidambaram', 'Shree Raghavendra Arts And Science College', 'Arts & Science', 'Chidambaram', 'Cuddalore', 'NH 45A, Chidambaram, Sathapadi, Cuddalore, Tamil Nadu 608201', NULL, 'N/A', 'Annamalai University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000447', 11.3989, 79.6954, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Shree+Raghavendra+Arts+And+Science+College+Chidambaram', TRUE);
+
+-- Seeding Jawaharlal Nehru College For Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000448', 'arts-cuddalore-jawaharlal-nehru-women', 'Jawaharlal Nehru College For Women', 'Arts & Science', 'Pali', 'Cuddalore', 'Grand South Trunk Road, Near Ulundurpet, Pali, Cuddalore, Tamil Nadu', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000448', 11.6888, 79.2882, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Jawaharlal+Nehru+College+For+Women+Pali', TRUE);
+
+-- Seeding Vallalar Arts And Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000449', 'arts-cuddalore-vallalar', 'Vallalar Arts And Science College', 'Arts & Science', 'Vadalur', 'Cuddalore', 'Neyveli Main Road, Vadalur, Cuddalore, Tamil Nadu 607303', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000449', 11.5620, 79.5440, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Vallalar+Arts+And+Science+College+Vadalur', TRUE);
+
+-- Seeding Bharathidasan University Study Centre
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000450', 'arts-cuddalore-bharathidasan-univ-centre', 'Bharathidasan University Study Centre', 'Arts & Science', 'Cuddalore', 'Cuddalore', 'Subbaraya Chetty Street, Opp Darling Electronics, Thirupapuliyur, Cuddalore, Tamil Nadu 607002', NULL, 'N/A', 'Bharathidasan University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000450', 11.7480, 79.7714, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Bharathidasan+University+Thirupapuliyur+Cuddalore', TRUE);
+
+-- Seeding Thiru Kolanjiappar Government Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000451', 'arts-cuddalore-thiru-kolanjiappar-govt', 'Thiru Kolanjiappar Government Arts College', 'Arts & Science', 'Virudhachalam', 'Cuddalore', 'Virudhachalam, Vadakkumangudi, Cuddalore, Tamil Nadu 606001', NULL, 'N/A', 'Annamalai University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000451', 11.5034, 79.3242, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Thiru+Kolanjiappar+Government+Arts+College+Virudhachalam', TRUE);
+
+-- Seeding Sri Arumugam Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000452', 'arts-cuddalore-arumugam', 'Sri Arumugam Arts & Science College', 'Arts & Science', 'Toludur', 'Cuddalore', 'Toludur, Cuddalore, Tamil Nadu 606303', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000452', 11.4280, 78.9880, 'Cuddalore', 'https://www.google.com/maps/search/?api=1&query=Sri+Arumugam+Arts+Science+College+Toludur', TRUE);
+
+-- Seeding Rajiv Gandhi Arts And Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000453', 'arts-cuddalore-rajiv-gandhi-pondicherry', 'Rajiv Gandhi Arts And Science College', 'Arts & Science', 'Thavalakuppam', 'Pondicherry', 'Thavalakuppam, Pondicherry 605007', NULL, 'N/A', 'Pondicherry University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000453', 11.8906, 79.8028, 'Pondicherry', 'https://www.google.com/maps/search/?api=1&query=Rajiv+Gandhi+Arts+And+Science+College+Thavalakuppam', TRUE);
+
+-- Seeding Bharathiar Palkalaikoodam
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000454', 'arts-cuddalore-bharathiar-palkalaikoodam', 'Bharathiar Palkalaikoodam', 'Arts & Science', 'Ariyankuppam', 'Pondicherry', 'Cuddalore Main Road, Ariyankuppam, Pondicherry 605007', NULL, 'N/A', 'Pondicherry University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000454', 11.8980, 79.8010, 'Pondicherry', 'https://www.google.com/maps/search/?api=1&query=bharathiar+palkalaikoodam+Ariyankuppam', TRUE);
+
+-- Seeding Achariya Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000455', 'arts-cuddalore-achariya', 'Achariya Arts & Science College', 'Arts & Science', 'Kanuvapet', 'Pondicherry', 'Uruvaiyar Road, Achariyapuram, Kanuvapet, Villianur, Pondicherry 605110', NULL, 'N/A', 'Pondicherry University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000455', 11.9080, 79.7820, 'Pondicherry', 'https://www.google.com/maps/search/?api=1&query=Achariya+Arts+Science+College+Kanuvapet', TRUE);
+
+-- Seeding Saradha Gangadharan College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000456', 'arts-cuddalore-saradha-gangadharan', 'Saradha Gangadharan College', 'Arts & Science', 'Mudaliarpet', 'Pondicherry', 'Lake Road, Mudaliarpet, Pondicherry 605004', NULL, 'N/A', 'Pondicherry University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000456', 11.9160, 79.8130, 'Pondicherry', 'https://www.google.com/maps/search/?api=1&query=Saradha+Gangadharan+College+Mudaliarpet', TRUE);
+
+-- Seeding Raak Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000457', 'arts-cuddalore-raak', 'Raak Arts & Science College', 'Arts & Science', 'Villianur', 'Pondicherry', '9th Street, Perambai, Villianur, Pondicherry 605110', NULL, 'N/A', 'Pondicherry University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000457', 11.9120, 79.7560, 'Pondicherry', 'https://www.google.com/maps/search/?api=1&query=Raak+Arts+Science+College+Villianur', TRUE);
+
+-- Seeding Dr. R K Shanmugam College Of Arts And Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000458', 'arts-kallakurichi-rks', 'Dr. R K Shanmugam College Of Arts And Science', 'Arts & Science', 'Kallakurichi', 'Kallakurichi', 'Po Box No 23, NH 68, Gandhi Road, Indili, Kallakurichi, Tamil Nadu 606202', NULL, 'N/A', 'Annamalai University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000458', 11.7384, 78.9614, 'Kallakurichi', 'https://www.google.com/maps/search/?api=1&query=Dr.+R+K+Shanmugam+College+Of+Arts+And+Science+Kallakurichi', TRUE);
+
+-- Seeding Sri Vinayaga Arts And Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000459', 'arts-kallakurichi-vinayaga-ulundurpet', 'Sri Vinayaga Arts And Science College', 'Arts & Science', 'Ulundurpet', 'Kallakurichi', 'Ulundurpet, Kallakurichi, Tamil Nadu 606107', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000459', 11.6888, 79.2882, 'Kallakurichi', 'https://www.google.com/maps/search/?api=1&query=Sri+Vinayaga+Arts+And+Science+College+Ulundurpet', TRUE);
+
+-- Seeding Bharathi Womens Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000460', 'arts-kallakurichi-bharathi-women', 'Bharathi Womens Arts and Science College', 'Arts & Science', 'Kallakurichi', 'Kallakurichi', 'Thatchur, Gandhi Road, Kallakurichi, Tamil Nadu 606202', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000460', 11.7420, 78.9690, 'Kallakurichi', 'https://www.google.com/maps/search/?api=1&query=Bharathi+Womens+Arts+and+Science+College+Kallakurichi', TRUE);
+
+-- Seeding Sri Lakshmi College Of Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000461', 'arts-kallakurichi-lakshmi', 'Sri Lakshmi College Of Arts & Science', 'Arts & Science', 'Kallakurichi', 'Kallakurichi', 'Vrk Complex, Durugam Road, Gandhi Road, Kallakurichi, Tamil Nadu 606202', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000461', 11.7350, 78.9580, 'Kallakurichi', 'https://www.google.com/maps/search/?api=1&query=Sri+Lakshmi+College+Of+Arts+Science+Kallakurichi', TRUE);
+
+-- Seeding Saratha Maha Vidyalaya Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000462', 'arts-kallakurichi-saratha-mahavidyalaya', 'Saratha Maha Vidyalaya Arts & Science College', 'Arts & Science', 'Ulundurpet', 'Kallakurichi', 'Pudu Edaikkal, Ulundurpet, Kallakurichi, Tamil Nadu 606107', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000462', 11.6888, 79.2882, 'Kallakurichi', 'https://www.google.com/maps/search/?api=1&query=Saratha+Maha+Vidyalaya+Arts+Science+College+Ulundurpet', TRUE);
+
+-- Seeding Sri Vinayaga Arts and Science College (Sengurchi)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000463', 'arts-kallakurichi-vinayaga-sengurchi', 'Sri Vinayaga Arts and Science College (Sengurchi)', 'Arts & Science', 'Ulundurpet', 'Kallakurichi', 'Sengurchi, Chennai-Trichy Highway, Ulundurpet, Kallakurichi, Tamil Nadu 606107', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000463', 11.6910, 79.2920, 'Kallakurichi', 'https://www.google.com/maps/search/?api=1&query=Sri+Vinayaga+Arts+and+Science+College+Sengurchi', TRUE);
+
+-- Seeding Sri Laxmi Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000464', 'arts-kallakurichi-laxmi-pangaram', 'Sri Laxmi Arts & Science College', 'Arts & Science', 'Kallakurichi', 'Kallakurichi', 'Salem Main Road, Pangaram, Gandhi Road, Kallakurichi, Tamil Nadu 606202', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000464', 11.7310, 78.9500, 'Kallakurichi', 'https://www.google.com/maps/search/?api=1&query=Sri+Laxmi+Arts+Science+College+Pangaram', TRUE);
+
+-- Seeding Arignar Anna Government Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000465', 'arts-thiruvannamalai-arignar-anna-cheyyar', 'Arignar Anna Government Arts College', 'Arts & Science', 'Cheyyar', 'Tiruvannamalai', 'Tiruvettipuram Tindivanam Road, Cheyyar, Tiruvannamalai, Tamil Nadu 604407', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000465', 12.6596, 79.5414, 'Tiruvannamalai', 'https://www.google.com/maps/search/?api=1&query=Arignar+Anna+Government+Arts+College+Cheyyar', TRUE);
+
+-- Seeding Shanmuga Industries Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000466', 'arts-thiruvannamalai-shanmuga-industries', 'Shanmuga Industries Arts & Science College', 'Arts & Science', 'Tiruvannamalai', 'Tiruvannamalai', 'Manalurpettai Main Road, Manalurpet, Tiruvannamalai, Tamil Nadu 606601', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000466', 12.2253, 79.0747, 'Tiruvannamalai', 'https://www.google.com/maps/search/?api=1&query=Shanmuga+Industries+Arts+Science+College+Tiruvannamalai', TRUE);
+
+-- Seeding Thiruvannamalai Government Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000467', 'arts-thiruvannamalai-govt-arts', 'Thiruvannamalai Government Arts College', 'Arts & Science', 'Tiruvannamalai', 'Tiruvannamalai', 'Chengam Road, National Highway 66, Thiruvannamalai, Tamil Nadu 606603', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000467', 12.2150, 79.0580, 'Tiruvannamalai', 'https://www.google.com/maps/search/?api=1&query=Thiruvannamalai+Government+Arts+College+Tiruvannamalai', TRUE);
+
+-- Seeding Sri Akilandeswari Womens College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000468', 'arts-thiruvannamalai-akilandeswari-women', 'Sri Akilandeswari Womens College', 'Arts & Science', 'Vandavasi', 'Tiruvannamalai', 'Tindivanam Road, Vandavasi, Tiruvannamalai, Tamil Nadu 604408', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000468', 12.5039, 79.6105, 'Tiruvannamalai', 'https://www.google.com/maps/search/?api=1&query=Sri+Akilandeswari+Womens+College+Vandavasi', TRUE);
+
+-- Seeding Indo American College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000469', 'arts-thiruvannamalai-indo-american', 'Indo American College', 'Arts & Science', 'Cheyyar', 'Tiruvannamalai', 'Perungalathur, Cheyyar, Tiruvannamalai, Tamil Nadu 604407', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000469', 12.6480, 79.5280, 'Tiruvannamalai', 'https://www.google.com/maps/search/?api=1&query=Indo+American+College+Cheyyar', TRUE);
+
+-- Seeding Loyola College, Vettavalam
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000470', 'arts-thiruvannamalai-loyola-vettavalam', 'Loyola College, Vettavalam', 'Arts & Science', 'Vettavalam', 'Tiruvannamalai', 'Vettavalam, Olaipadi, Tiruvannamalai, Tamil Nadu 606754', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000470', 12.1103, 79.2558, 'Tiruvannamalai', 'https://www.google.com/maps/search/?api=1&query=Loyola+College+Vettavalam', TRUE);
+
+-- Seeding Government Arts And Science College, Vandavasi
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000471', 'arts-thiruvannamalai-govt-vandavasi', 'Government Arts And Science College, Vandavasi', 'Arts & Science', 'Vandavasi', 'Tiruvannamalai', 'Vandavasi Main Road, Vandavasi, Tiruvannamalai, Tamil Nadu 604408', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000471', 12.5039, 79.6105, 'Tiruvannamalai', 'https://www.google.com/maps/search/?api=1&query=Government+Arts+And+Science+College+Vandavasi', TRUE);
+
+-- Seeding Sun Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000472', 'arts-thiruvannamalai-sun', 'Sun Arts and Science College', 'Arts & Science', 'Tiruvannamalai', 'Tiruvannamalai', 'Keeranur Village, Konalur, Vettavalam Road, Tiruvannamalai, Tamil Nadu 606755', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000472', 12.1320, 79.2310, 'Tiruvannamalai', 'https://www.google.com/maps/search/?api=1&query=Sun+Arts+and+Science+College+Tiruvannamalai', TRUE);
+
+-- Seeding King Nandivarman College Of Arts And Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000473', 'arts-thiruvannamalai-nandivarman', 'King Nandivarman College Of Arts And Science', 'Arts & Science', 'Vandavasi', 'Tiruvannamalai', 'Tindivanam Road, Vandavasi, Tiruvannamalai, Tamil Nadu 604408', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000473', 12.5039, 79.6105, 'Tiruvannamalai', 'https://www.google.com/maps/search/?api=1&query=King+Nandivarman+College+Of+Arts+And+Science+Vandavasi', TRUE);
+
+-- Seeding Thiruvalluvar University Of Arts And Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000474', 'arts-tirupattur-thiruvalluvar-univ-arts', 'Thiruvalluvar University Of Arts And Science College', 'Arts & Science', 'Tirupattur', 'Tirupattur', 'Bargur Tirupattur Road, Gajalnaikenpatti, Tirupattur, Tamil Nadu 635901', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000474', 12.4820, 78.5320, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=Thiruvalluvar+University+Of+Arts+And+Science+College+Tirupattur', TRUE);
+
+-- Seeding Yelageri Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000475', 'arts-tirupattur-yelageri', 'Yelageri Arts & Science College', 'Arts & Science', 'Tirupattur', 'Tirupattur', 'Dharmapuri Tirupattur Road, Sevathur, Tirupattur, Tamil Nadu 635654', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000475', 12.4710, 78.6010, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=Yelageri+Arts+Science+College+Tirupattur', TRUE);
+
+-- Seeding Holy Cross Arts And Science College For Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000476', 'arts-tirupattur-holy-cross-women', 'Holy Cross Arts And Science College For Women', 'Arts & Science', 'Tirupattur', 'Tirupattur', 'Mollakarampatti Road, Periyakunichi, Tirupattur, Tamil Nadu 635602', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000476', 12.5120, 78.5810, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=Holy+Cross+Arts+And+Science+College+For+Women+Tirupattur', TRUE);
+
+-- Seeding Tirupattur Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000477', 'arts-tirupattur-arts-science', 'Tirupattur Arts & Science College', 'Arts & Science', 'Tirupattur', 'Tirupattur', 'Salai Nagar, Bosco Nagar, Tirupattur, Tamil Nadu 635601', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000477', 12.4932, 78.5680, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=Tirupattur+Arts+Science+College+Tirupattur', TRUE);
+
+-- Seeding Vanavil Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000478', 'arts-tirupattur-vanavil', 'Vanavil Arts and Science College', 'Arts & Science', 'Tirupattur', 'Tirupattur', 'Thayappa Gounder Street, Natrampalli, Jangalapuram, Tirupattur, Tamil Nadu 635852', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000478', 12.5645, 78.5292, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=Vanavil+Arts+and+Science+College+Tirupattur', TRUE);
+
+-- Seeding Sacred Heart College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000479', 'arts-tirupattur-sacred-heart', 'Sacred Heart College (Autonomous)', 'Arts & Science', 'Tirupattur', 'Tirupattur', 'Krishnagiri Road, Tirupattur, Tamil Nadu 635601', 1951, 'NAAC A+', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000479', 12.4912, 78.5620, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=Sacred+Heart+College+Tirupattur', TRUE);
+
+-- Seeding Don Bosco College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000480', 'arts-tirupattur-don-bosco', 'Don Bosco College', 'Arts & Science', 'Yelagiri Hills', 'Tirupattur', 'Athanavur, Yelagiri Hills, Tirupattur, Tamil Nadu 635853', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000480', 12.5780, 78.6380, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=Don+Bosco+College+Yelagiri+Hills', TRUE);
+
+-- Seeding SKS Womens Arts And Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000481', 'arts-tirupattur-sks-women', 'SKS Womens Arts And Science College', 'Arts & Science', 'Natrampalli', 'Tirupattur', 'T.V. Duraisamy Nagar, Thiriyalam, Natrampalli, Tirupattur, Tamil Nadu 635852', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000481', 12.5610, 78.5320, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=SKS+Womens+Arts+And+Science+College+Natrampalli', TRUE);
+
+-- Seeding Islamiah College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000482', 'arts-tirupattur-islamiah-auto', 'Islamiah College (Autonomous)', 'Arts & Science', 'Vaniyambadi', 'Tirupattur', 'Main Road, New Town, Vaniyambadi, Tamil Nadu 635751', 1919, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000482', 12.6841, 78.6251, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=Islamiah+College+Vaniyambadi', TRUE);
+
+-- Seeding Islamiah College For Men
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000483', 'arts-tirupattur-islamiah-men', 'Islamiah College For Men', 'Arts & Science', 'Vaniyambadi', 'Tirupattur', 'Alangayam Road, Vaniyambadi New Town, Vaniyambadi, Tamil Nadu 635751', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000483', 12.6841, 78.6251, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=Islamiah+College+For+Men+Vaniyambadi', TRUE);
+
+-- Seeding Islamiah Women''s Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000484', 'arts-tirupattur-islamiah-women', 'Islamiah Women''s Arts & Science College', 'Arts & Science', 'Vaniyambadi', 'Tirupattur', 'Near New Town, Vaniyambadi, Tirupattur District, Tamil Nadu 635751', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000484', 12.6841, 78.6251, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=Islamiah+Womens+Arts+Science+College+Vaniyambadi', TRUE);
+
+-- Seeding Marudhar Kesari Jain College for Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000485', 'arts-tirupattur-marudhar-kesari-women', 'Marudhar Kesari Jain College for Women', 'Arts & Science', 'Vaniyambadi', 'Tirupattur', 'Marudhar Nagar, Chinnallakuppam, Near C.K.Pudur, Vaniyambadi, Tamil Nadu 635751', 1994, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000485', 12.6710, 78.6420, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=Marudhar+Kesari+Jain+College+for+Women+Vaniyambadi', TRUE);
+
+-- Seeding Imayam Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000486', 'arts-tirupattur-imayam', 'Imayam Arts and Science College', 'Arts & Science', 'Vaniyambadi', 'Tirupattur', 'Vaniyambadi Rural Area, Vaniyambadi, Tamil Nadu 635751', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000486', 12.6841, 78.6251, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=Imayam+Arts+and+Science+College+Vaniyambadi', TRUE);
+
+-- Seeding Mazharul Uloom College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000487', 'arts-tirupattur-mazharul-uloom', 'Mazharul Uloom College', 'Arts & Science', 'Ambur', 'Tirupattur', 'Kasba, Ambur Town, Ambur, Tirupattur District, Tamil Nadu 635802', 1969, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000487', 12.7848, 78.7189, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=Mazharul+Uloom+College+Ambur', TRUE);
+
+-- Seeding Government Arts and Science College, Tirupattur
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000488', 'arts-tirupattur-govt-arts-science', 'Government Arts and Science College, Tirupattur', 'Arts & Science', 'Tirupattur', 'Tirupattur', 'Tirupattur Town, Tirupattur District, Tamil Nadu 635601', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000488', 12.4932, 78.5680, 'Tirupattur', 'https://www.google.com/maps/search/?api=1&query=Government+Arts+and+Science+College+Tirupattur', TRUE);
+
+-- Seeding Satya Arts & Science College (Navalpur)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000489', 'arts-ranipet-satya-navalpur', 'Satya Arts & Science College (Navalpur)', 'Arts & Science', 'Ranipet', 'Ranipet', 'Rasathupuram Navalpur, Ranipet, Tamil Nadu', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000489', 12.9274, 79.3327, 'Ranipet', 'https://www.google.com/maps/search/?api=1&query=Satya+Arts+Science+College+Keezhvisharam+Navalpur', TRUE);
+
+-- Seeding Aringar Anna Government Women Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000490', 'arts-ranipet-arignar-anna-govt-women', 'Aringar Anna Government Women Arts College', 'Arts & Science', 'Walajapet', 'Ranipet', 'MBT Road, Opposite Uma Elumalaiyan Kalyana Mandapam, Walajapet, Ranipet, Tamil Nadu', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000490', 12.9304, 79.3562, 'Ranipet', 'https://www.google.com/maps/search/?api=1&query=Aringar+Anna+Government+Women+Arts+College+Walajapet', TRUE);
+
+-- Seeding SSS Colllege Of Arts Science & Management
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000491', 'arts-ranipet-sss', 'SSS Colllege Of Arts Science & Management', 'Arts & Science', 'Arcot', 'Ranipet', 'Bye Pass Road, Arcot, Ranipet, Tamil Nadu', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000491', 12.9056, 79.3331, 'Ranipet', 'https://www.google.com/maps/search/?api=1&query=SSS+Colllege+Of+Arts+Science+Management+Arcot', TRUE);
+
+-- Seeding Global College Of Arts And Science College For Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000492', 'arts-ranipet-global-women', 'Global College Of Arts And Science College For Women', 'Arts & Science', 'Ranipet', 'Ranipet', 'Main Road, Near to Veppur, Muppathuvetti, Ranipet, Tamil Nadu', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000492', 12.9320, 79.3450, 'Ranipet', 'https://www.google.com/maps/search/?api=1&query=Global+College+Of+Arts+And+Science+College+For+Women+Ranipet', TRUE);
+
+-- Seeding C Abdul Hakeem College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000493', 'arts-ranipet-c-abdul-hakeem', 'C Abdul Hakeem College', 'Arts & Science', 'Arcot', 'Ranipet', 'Mellvishram, Arcot, Ranipet, Tamil Nadu', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000493', 12.9056, 79.3331, 'Ranipet', 'https://www.google.com/maps/search/?api=1&query=C+Abdul+Hakeem+College+Arcot', TRUE);
+
+-- Seeding Abdul Hakeem College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000494', 'arts-ranipet-abdul-hakeem-melvisharam', 'Abdul Hakeem College', 'Arts & Science', 'Melvisharam', 'Ranipet', 'National Highway, Hakeem Nagar, Melvisharam, Ranipet, Tamil Nadu 632509', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000494', 12.9404, 79.2558, 'Ranipet', 'https://www.google.com/maps/search/?api=1&query=Abdul+Hakeem+College+Melvisharam', TRUE);
+
+-- Seeding MMES Womens Arts And Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000495', 'arts-ranipet-mmes-women', 'MMES Womens Arts And Science College', 'Arts & Science', 'Melvisharam', 'Ranipet', 'Melvisharam, Walaja Taluk, Ranipet, Tamil Nadu 632509', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000495', 12.9404, 79.2558, 'Ranipet', 'https://www.google.com/maps/search/?api=1&query=Mmes+Womens+Arts+And+Science+College+Melvisharam', TRUE);
+
+-- Seeding Satya Arts & Science College (Melvisharam)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000496', 'arts-ranipet-satya-melvisharam', 'Satya Arts & Science College (Melvisharam)', 'Arts & Science', 'Melvisharam', 'Ranipet', 'Duraisamy Street, Margabanthu Nagar, Rasathuvapuram, Kilvisharam, Melvisharam, Ranipet, Tamil Nadu', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000496', 12.9420, 79.2590, 'Ranipet', 'https://www.google.com/maps/search/?api=1&query=Sathya+Arts+Science+College+Melvisharam', TRUE);
+
+-- Seeding Thiruvalluvar University
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000497', 'arts-vellore-thiruvalluvar-univ', 'Thiruvalluvar University', 'Arts & Science', 'Vellore', 'Vellore', 'Near Thiruvalam Bridge, Thiruvalluvar University, Vellore, Tamil Nadu 632115', NULL, 'N/A', 'Government of Tamil Nadu', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000497', 12.9860, 79.2120, 'Vellore', 'https://www.google.com/maps/search/?api=1&query=Thiruvalluvar+University+Vellore', TRUE);
+
+-- Seeding Muthurangam Government Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000498', 'arts-vellore-muthurangam', 'Muthurangam Government Arts College', 'Arts & Science', 'Vellore', 'Vellore', 'Otteri Road Bagayam, Vellore, Tamil Nadu 632002', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000498', 12.8980, 79.1310, 'Vellore', 'https://www.google.com/maps/search/?api=1&query=Muthurangam+Arts+College+Vellore', TRUE);
+
+-- Seeding Voorhees College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000499', 'arts-vellore-voorhees', 'Voorhees College', 'Arts & Science', 'Vellore', 'Vellore', 'Anna Salai, Kosapet, Vellore, Tamil Nadu 632001', 1898, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000499', 12.9150, 79.1350, 'Vellore', 'https://www.google.com/maps/search/?api=1&query=Voorhees+College+Vellore', TRUE);
+
+-- Seeding Auxilium College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000500', 'arts-vellore-auxilium', 'Auxilium College (Autonomous)', 'Arts & Science', 'Vellore', 'Vellore', '17th East Cross Road, Gandhi Nagar, Suthanthira Ponvizha Nagar, Vellore, Tamil Nadu 632006', 1954, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000500', 12.9580, 79.1475, 'Vellore', 'https://www.google.com/maps/search/?api=1&query=Auxilium+College+Vellore', TRUE);
+
+-- Seeding Arcot Sri Mahakalakshmi Women''s College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000501', 'arts-vellore-arcot-mahakalakshmi-women', 'Arcot Sri Mahakalakshmi Women''s College', 'Arts & Science', 'Vellore', 'Vellore', 'Arcot - Arni Main Road, Vilapakkam, Vellore, Tamil Nadu 632521', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000501', 12.8250, 79.3120, 'Vellore', 'https://www.google.com/maps/search/?api=1&query=Arcot+Sri+Mahakalakshmi+Womens+College+Vellore', TRUE);
+
+-- Seeding K M G College Of Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000502', 'arts-vellore-kmg', 'K M G College Of Arts & Science', 'Arts & Science', 'Gudiyattam', 'Vellore', 'Gudiyattam, Sethubandai, Vellore, Tamil Nadu 635803', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000502', 12.9450, 78.8820, 'Vellore', 'https://www.google.com/maps/search/?api=1&query=K+M+G+College+Of+Arts+Science+Vellore', TRUE);
+
+-- Seeding Dlr College Of Arts And Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000503', 'arts-vellore-dlr', 'Dlr College Of Arts And Science', 'Arts & Science', 'Vellore', 'Vellore', 'Thathiravadi, Vilapakkam, Vellore, Tamil Nadu 632521', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000503', 12.8220, 79.3140, 'Vellore', 'https://www.google.com/maps/search/?api=1&query=Dlr+College+Of+Arts+And+Science+Vellore', TRUE);
+
+-- Seeding Sree Abiraami Arts And Science College For Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000504', 'arts-vellore-abiraami-women', 'Sree Abiraami Arts And Science College For Women', 'Arts & Science', 'Vellore', 'Vellore', 'Katpadi Main Road, Kilalathur, Near Chennarayanapalli Keelalathur, Vellore, Tamil Nadu 632204', NULL, 'N/A', 'Thiruvalluvar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000504', 12.9910, 79.0820, 'Vellore', 'https://www.google.com/maps/search/?api=1&query=Sree+Abiraami+Arts+And+Science+College+For+Women+Vellore', TRUE);
+
+-- Seeding Apollo Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000505', 'arts-tiruvallur-apollo', 'Apollo Arts & Science College', 'Arts & Science', 'Tiruvallur', 'Tiruvallur', 'Padur, Puduvallur, Tiruvallur, Tamil Nadu', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000505', 13.1250, 79.8820, 'Tiruvallur', 'https://www.google.com/maps/search/?api=1&query=Apollo+Arts+Science+College+Tiruvallur', TRUE);
+
+-- Seeding Thirumurugan College Of Arts And Science For Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000506', 'arts-tiruvallur-thirumurugan-women', 'Thirumurugan College Of Arts And Science For Women', 'Arts & Science', 'Tiruvallur', 'Tiruvallur', 'Kolundalur Road, Kosavanpalayam, Tirupasur, Tiruvallur, Tamil Nadu 631203', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000506', 13.1480, 79.8920, 'Tiruvallur', 'https://www.google.com/maps/search/?api=1&query=Thirumurugan+College+Of+Arts+And+Science+For+Women+Tiruvallur', TRUE);
+
+-- Seeding Ponnusamy Nadar Arts And Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000507', 'arts-tiruvallur-ponnusamy-nadar', 'Ponnusamy Nadar Arts And Science College', 'Arts & Science', 'Tiruvallur', 'Tiruvallur', 'Cth Road, Thozhur, Tiruvallur, Tamil Nadu 602025', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000507', 13.1110, 79.9480, 'Tiruvallur', 'https://www.google.com/maps/search/?api=1&query=Ponnusamy+Nadar+Arts+And+Science+College+Tiruvallur', TRUE);
+
+-- Seeding John Bosco Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000508', 'arts-tiruvallur-john-bosco', 'John Bosco Arts & Science College', 'Arts & Science', 'Tiruvallur', 'Tiruvallur', 'Tiruvallur High Road, Kakkalur, Tiruvallur, Tamil Nadu 602003', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000508', 13.1280, 79.9240, 'Tiruvallur', 'https://www.google.com/maps/search/?api=1&query=John+Bosco+Arts+Science+College+Tiruvallur', TRUE);
+
+-- Seeding Essm College Of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000509', 'arts-tiruvallur-essm', 'Essm College Of Arts and Science', 'Arts & Science', 'Podaturpet', 'Tiruvallur', 'Podaturpet, Podaturpeta, Tiruvallur, Tamil Nadu 631208', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000509', 13.2982, 79.6865, 'Tiruvallur', 'https://www.google.com/maps/search/?api=1&query=Essm+College+Of+Arts+and+Science+Podaturpet', TRUE);
+
+-- Seeding Vishwaksena Arts & Science College For Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000510', 'arts-tiruvallur-vishwaksena-women', 'Vishwaksena Arts & Science College For Women', 'Arts & Science', 'Tiruvallur', 'Tiruvallur', 'Sriperumbudur - Thiruvallur Highway, Polivakkam, Tiruvallur, Tamil Nadu 602002', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000510', 13.0680, 79.9120, 'Tiruvallur', 'https://www.google.com/maps/search/?api=1&query=Vishwaksena+Arts+Science+College+For+Women+Tiruvallur', TRUE);
+
+-- Seeding Sriram College Of Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000511', 'arts-tiruvallur-sriram', 'Sriram College Of Arts & Science', 'Arts & Science', 'Tiruvallur', 'Tiruvallur', 'Perumalpattu, Veppampattu, Kakkalur, Tiruvallur, Tamil Nadu 602024', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000511', 13.1280, 79.9240, 'Tiruvallur', 'https://www.google.com/maps/search/?api=1&query=Sriram+College+Of+Arts+Science+Tiruvallur', TRUE);
+
+-- Seeding Vivekananda Vision Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000512', 'arts-tiruvallur-vivekananda-vision', 'Vivekananda Vision Arts & Science College', 'Arts & Science', 'Tiruvallur', 'Tiruvallur', 'Katchur, Tiruvallur, Tamil Nadu 602025', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000512', 13.2420, 79.9280, 'Tiruvallur', 'https://www.google.com/maps/search/?api=1&query=Vivekananda+Vision+Arts+Science+College+Katchur', TRUE);
+
+-- Seeding Akshaya College Of Arts and Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000513', 'arts-kanchipuram-akshaya', 'Akshaya College Of Arts and Science', 'Arts & Science', 'Kanchipuram', 'Kanchipuram', 'Nelli, Kanchipuram, Tamil Nadu 631561', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000513', 12.7880, 79.7280, 'Kanchipuram', 'https://www.google.com/maps/search/?api=1&query=Akshaya+College+Of+Arts+and+Science+Kanchipuram', TRUE);
+
+-- Seeding Pachaiyappan Mens Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000514', 'arts-kanchipuram-pachaiyappan-men', 'Pachaiyappan Mens Arts College', 'Arts & Science', 'Kanchipuram', 'Kanchipuram', 'Chengalpet Road, Thrivulluvar Nagar, Kanchipuram, Tamil Nadu 631501', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000514', 12.8280, 79.7120, 'Kanchipuram', 'https://www.google.com/maps/search/?api=1&query=Pachaiyappan+Mens+Arts+College+Kanchipuram', TRUE);
+
+-- Seeding Pachaiyappan Womens Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000515', 'arts-kanchipuram-pachaiyappan-women', 'Pachaiyappan Womens Arts College', 'Arts & Science', 'Kanchipuram', 'Kanchipuram', 'Vegavathi Nathi Road, Chinna Kanchipuram, Near Rangasamy Kulam, Kanchipuram, Tamil Nadu 631501', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000515', 12.8350, 79.7180, 'Kanchipuram', 'https://www.google.com/maps/search/?api=1&query=Pachaiyappan+Womens+Arts+College+Kanchipuram', TRUE);
+
+-- Seeding Kanchi Shri Krishna College Of Arts And Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000516', 'arts-kanchipuram-kanchi-krishna', 'Kanchi Shri Krishna College Of Arts And Science', 'Arts & Science', 'Kanchipuram', 'Kanchipuram', 'Kilambi, Krishnapuram, Kilambi, Kanchipuram, Tamil Nadu 631551', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000516', 12.8420, 79.6640, 'Kanchipuram', 'https://www.google.com/maps/search/?api=1&query=Kanchi+Shri+Krishna+College+Of+Arts+And+Science+Kanchipuram', TRUE);
+
+-- Seeding Christ Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000517', 'arts-kanchipuram-christ', 'Christ Arts and Science College', 'Arts & Science', 'Kanchipuram', 'Kanchipuram', 'Thiruvallur Taluk and District, Kilacheri, Mappedu Junction, Kanchipuram, Tamil Nadu 631402', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000517', 13.0120, 79.9050, 'Kanchipuram', 'https://www.google.com/maps/search/?api=1&query=Christ+Arts+and+Science+College+Kanchipuram', TRUE);
+
+-- Seeding Sri Malolan College Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000518', 'arts-kanchipuram-malolan', 'Sri Malolan College Arts & Science', 'Arts & Science', 'Madurantakam', 'Kanchipuram', 'N H 45 Mocheri Road, Madurantakam, Kanchipuram, Tamil Nadu 603306', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000518', 12.5097, 79.8845, 'Kanchipuram', 'https://www.google.com/maps/search/?api=1&query=Sri+Malolan+College+Arts+Science+Madurantakam', TRUE);
+
+-- Seeding Meenakshi Ammal Arts And Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000519', 'arts-kanchipuram-meenakshi-ammal', 'Meenakshi Ammal Arts And Science College', 'Arts & Science', 'Uttiramerur', 'Kanchipuram', 'Uttiramerur, Kanchipuram, Tamil Nadu 603406', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000519', 12.6180, 79.7080, 'Kanchipuram', 'https://www.google.com/maps/search/?api=1&query=Meenakshi+Ammal+Arts+And+Science+College+Uttiramerur', TRUE);
+
+-- Seeding Apollo Arts & Science College (Sriperumbudur)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000520', 'arts-kanchipuram-apollo-sriperumbudur', 'Apollo Arts & Science College (Sriperumbudur)', 'Arts & Science', 'Sriperumbudur', 'Kanchipuram', 'Mevaloorkuppam, Valarpuram Post, Sriperumbudur, Kanchipuram, Tamil Nadu 602105', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000520', 12.9734, 79.9525, 'Kanchipuram', 'https://www.google.com/maps/search/?api=1&query=Apollo+Arts+science+College+Sriperumbudur', TRUE);
+
+-- Seeding SRM Arts And Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000521', 'arts-chengalpattu-srm', 'SRM Arts And Science College', 'Arts & Science', 'Kattankolathur', 'Chengalpattu', 'GST Road, Srm Nagar, Kattankolathur, Chengalpattu, Tamil Nadu 603203', 1993, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000521', 12.8223, 80.0381, 'Chengalpattu', 'https://www.google.com/maps/search/?api=1&query=SRM+Arts+And+Science+College+Kattankolathur', TRUE);
+
+-- Seeding Rajeswari Vedachalam Government Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000522', 'arts-chengalpattu-rajeswari-vedachalam', 'Rajeswari Vedachalam Government Arts College', 'Arts & Science', 'Chengalpattu', 'Chengalpattu', 'GST Road, Anna Nagar, Chengalpattu, Tamil Nadu 603001', 1970, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000522', 12.6950, 79.9820, 'Chengalpattu', 'https://www.google.com/maps/search/?api=1&query=Rajeswari+Vedachalam+Government+Arts+College+Chengalpattu', TRUE);
+
+-- Seeding Guru Shree Shantivijai Jain Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000523', 'arts-chengalpattu-jain', 'Guru Shree Shantivijai Jain Arts and Science College', 'Arts & Science', 'Kalpakkam', 'Chengalpattu', 'Nallur Village, Ecr Manamal Post, Thirukazhukundram Taluk, Kalpakkam, Chengalpattu, Tamil Nadu 603102', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000523', 12.5039, 80.1558, 'Chengalpattu', 'https://www.google.com/maps/search/?api=1&query=Guru+Shree+Shantivijai+Jain+Arts+and+Science+College+Kalpakkam', TRUE);
+
+-- Seeding Annai Theresa Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000524', 'arts-chengalpattu-annai-theresa', 'Annai Theresa Arts & Science College', 'Arts & Science', 'Chengalpattu', 'Chengalpattu', 'Alagesan Nagar, Chengalpattu, Tamil Nadu 603001', NULL, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000524', 12.6850, 79.9650, 'Chengalpattu', 'https://www.google.com/maps/search/?api=1&query=Annai+Theresa+Arts+Science+College+Chengalpattu', TRUE);
+
+-- Seeding Hindustan College Of Arts & Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000525', 'arts-chennai-hindustan', 'Hindustan College Of Arts & Science', 'Arts & Science', 'Chennai', 'Chennai', 'Rajiv Gandhi Salai, Padur, Chennai, Tamil Nadu 603103', 1995, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000525', 12.7936, 80.2185, 'Chennai', 'https://www.google.com/maps/search/?api=1&query=Hindustan+College+Of+Arts+Science+Padur', TRUE);
+
+-- Seeding Annai Violet Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000526', 'arts-chennai-violet', 'Annai Violet Arts & Science College', 'Arts & Science', 'Chennai', 'Chennai', 'Violet College Road, Meenambedu, Ambattur, Chennai, Tamil Nadu 600053', 1997, 'N/A', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000526', 13.1143, 80.1548, 'Chennai', 'https://www.google.com/maps/search/?api=1&query=Annai+Violet+Arts+Science+College+Ambattur', TRUE);
+
+-- Seeding Madras University (Chepauk Campus)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000527', 'arts-chennai-madras-university', 'Madras University (Chepauk Campus)', 'Arts & Science', 'Chennai', 'Chennai', 'Kamarajar Road, Chepauk, Opposite Anna Square, Navalar Nagar, Chepauk, Chennai, Tamil Nadu 600005', 1857, 'N/A', 'Government of Tamil Nadu', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000527', 13.0645, 80.2818, 'Chennai', 'https://www.google.com/maps/search/?api=1&query=Madras+University+Chepauk+Chennai', TRUE);
+
+-- Seeding Loyola College (Autonomous)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000528', 'arts-chennai-loyola', 'Loyola College (Autonomous)', 'Arts & Science', 'Chennai', 'Chennai', 'Sterling Road, Nungambakkam, Near Nungambakkam Railway Station, Chennai, Tamil Nadu 600034', 1925, 'NAAC A++', 'University of Madras', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000528', 13.0601, 80.2407, 'Chennai', 'https://www.google.com/maps/search/?api=1&query=Loyola+College+Nungambakkam+Chennai', TRUE);
+
+-- Seeding Jayam Arts and Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000529', 'arts-dharmapuri-jayam', 'Jayam Arts and Science College', 'Arts & Science', 'Konangihalli', 'Dharmapuri', '489-A Konangihalli, Dharmapuri, Tamil Nadu', NULL, 'N/A', 'Periyar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000529', 12.2178, 78.0712, 'Dharmapuri', 'https://www.google.com/maps/search/?api=1&query=Jayam+Arts+and+Science+College+Konangihalli', TRUE);
+
+-- Seeding Sakthikailash Womens College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000530', 'arts-dharmapuri-sakthikailash-women', 'Sakthikailash Womens College', 'Arts & Science', 'Matlamapatti', 'Dharmapuri', 'Dharmapuri Krishnagiri NH Road, Matlamapatti, Dharmapuri, Tamil Nadu', NULL, 'N/A', 'Periyar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000530', 12.3025, 78.1154, 'Dharmapuri', 'https://www.google.com/maps/search/?api=1&query=Sakthikailash+Womens+College+Matlamapatti', TRUE);
+
+-- Seeding Government Arts College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000531', 'arts-dharmapuri-govt-arts', 'Government Arts College', 'Arts & Science', 'Dharmapuri', 'Dharmapuri', 'Salem Main Road, Dharmapuri, Tamil Nadu 636705', NULL, 'N/A', 'Periyar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000531', 12.1150, 78.1480, 'Dharmapuri', 'https://www.google.com/maps/search/?api=1&query=Government+Arts+College+Dharmapuri', TRUE);
+
+-- Seeding Sri Vijay Vidyalaya College Of Arts And Science
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000532', 'arts-dharmapuri-sri-vijay-vidyalaya', 'Sri Vijay Vidyalaya College Of Arts And Science', 'Arts & Science', 'Nallampalli', 'Dharmapuri', 'Nallampalli, Dharmapuri, Tamil Nadu', NULL, 'N/A', 'Periyar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000532', 12.0620, 78.1130, 'Dharmapuri', 'https://www.google.com/maps/search/?api=1&query=Sri+Vijay+Vidyalaya+College+Of+Arts+And+Science+Nallampalli', TRUE);
+
+-- Seeding Sri Vidya Mandir Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000533', 'arts-dharmapuri-sri-vidya-mandir', 'Sri Vidya Mandir Arts & Science College', 'Arts & Science', 'Katteri', 'Dharmapuri', 'Katteri, Dharmapuri, Tamil Nadu', NULL, 'N/A', 'Periyar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000533', 12.2450, 78.2980, 'Dharmapuri', 'https://www.google.com/maps/search/?api=1&query=Sri+Vidya+Mandir+Arts+Science+College+Katteri', TRUE);
+
+-- Seeding Sri Moogambigai College Of Arts And Science For Women
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000534', 'arts-dharmapuri-moogambigai-women', 'Sri Moogambigai College Of Arts And Science For Women', 'Arts & Science', 'Themmarayanahalli', 'Dharmapuri', 'Themmarayanahalli, Dharmapuri, Tamil Nadu', NULL, 'N/A', 'Periyar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000534', 12.2220, 78.1120, 'Dharmapuri', 'https://www.google.com/maps/search/?api=1&query=Sri+Moogambigai+College+Of+Arts+And+Science+For+Women+Themmarayanahalli', TRUE);
+
+-- Seeding Pachamuthu Arts And Science Women's College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000535', 'arts-dharmapuri-pachamuthu-women', 'Pachamuthu Arts And Science Women''s College', 'Arts & Science', 'Dharmapuri Bazaar', 'Dharmapuri', 'Salem Main Road, Dharmapuri Bazaar, Dharmapuri, Tamil Nadu', NULL, 'N/A', 'Periyar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000535', 12.1280, 78.1560, 'Dharmapuri', 'https://www.google.com/maps/search/?api=1&query=Pachamuthu+Arts+And+Science+Womens+College+Dharmapuri', TRUE);
+
+-- Seeding Don Bosco College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000536', 'arts-dharmapuri-don-bosco', 'Don Bosco College', 'Arts & Science', 'Thokkampatti', 'Dharmapuri', 'Avvaiyar Street, Thokkampatti, Dharmapuri, Tamil Nadu', NULL, 'N/A', 'Periyar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000536', 12.1480, 78.1280, 'Dharmapuri', 'https://www.google.com/maps/search/?api=1&query=Don+Bosco+College+Thokkampatti', TRUE);
+
+-- Seeding ERK Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000537', 'arts-dharmapuri-erk', 'ERK Arts & Science College', 'Arts & Science', 'Pappireddipatti', 'Dharmapuri', 'Harur Salem Main Road, Pappireddipatti, Dharmapuri, Tamil Nadu', NULL, 'N/A', 'Periyar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000537', 11.9160, 78.3680, 'Dharmapuri', 'https://www.google.com/maps/search/?api=1&query=ERK+Arts+Science+College+Pappireddipatti', TRUE);
+
+-- Seeding Marutam Nelli's Jayam Arts & Science College
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000538', 'arts-dharmapuri-marutam-nellis-jayam', 'Marutam Nelli''s Jayam Arts & Science College', 'Arts & Science', 'Somenahalli', 'Dharmapuri', 'Pennagaram Main Road, Somenahalli, Dharmapuri, Tamil Nadu', NULL, 'N/A', 'Periyar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000538', 12.1250, 77.9820, 'Dharmapuri', 'https://www.google.com/maps/search/?api=1&query=Marutam+Nellis+Jayam+Arts+Science+College+Somenahalli', TRUE);
+
+-- Seeding Periyar University College of Arts and Science (Harur)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000539', 'arts-dharmapuri-periyar-univ-harur', 'Periyar University College of Arts and Science (Harur)', 'Arts & Science', 'Harur', 'Dharmapuri', 'Harur, Dharmapuri, Tamil Nadu 636903', NULL, 'N/A', 'Periyar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000539', 12.0620, 78.4890, 'Dharmapuri', 'https://www.google.com/maps/search/?api=1&query=Periyar+University+College+of+Arts+and+Science+Harur', TRUE);
+
+-- Seeding Periyar University College of Arts and Science (Pappireddipatti)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000540', 'arts-dharmapuri-periyar-univ-pappireddipatti', 'Periyar University College of Arts and Science (Pappireddipatti)', 'Arts & Science', 'Pappireddipatti', 'Dharmapuri', 'Pappireddipatti, Dharmapuri, Tamil Nadu 636905', NULL, 'N/A', 'Periyar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000540', 11.9120, 78.3620, 'Dharmapuri', 'https://www.google.com/maps/search/?api=1&query=Periyar+University+College+of+Arts+and+Science+Pappireddipatti', TRUE);
+
+-- Seeding Periyar University Constituent College of Arts and Science (Pennagaram)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000541', 'arts-dharmapuri-periyar-univ-pennagaram', 'Periyar University Constituent College of Arts and Science (Pennagaram)', 'Arts & Science', 'Pennagaram', 'Dharmapuri', 'Pennagaram, Dharmapuri, Tamil Nadu 636803', NULL, 'N/A', 'Periyar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000541', 12.1290, 77.8920, 'Dharmapuri', 'https://www.google.com/maps/search/?api=1&query=Periyar+University+Constituent+College+of+Arts+and+Science+Pennagaram', TRUE);
+
+-- Seeding Govt. Arts and Science College for Women (Karimangalam)
+INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
+VALUES ('00000000-0000-0000-0000-000000000542', 'arts-dharmapuri-govt-women-karimangalam', 'Govt. Arts and Science College for Women (Karimangalam)', 'Arts & Science', 'Karimangalam', 'Dharmapuri', 'Karimangalam, Dharmapuri, Tamil Nadu 635111', NULL, 'N/A', 'Periyar University', NULL, TRUE);
+INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
+VALUES ('00000000-0000-0000-0000-000000000542', 12.3025, 78.1154, 'Dharmapuri', 'https://www.google.com/maps/search/?api=1&query=Govt+Arts+and+Science+College+for+Women+Karimangalam', TRUE);
+
+
 -- DEVELOPER PROFILE SCHEMA
 -- ==========================================
 CREATE TABLE IF NOT EXISTS developer_profiles (
@@ -2299,10 +3792,12 @@ ON CONFLICT (id) DO NOTHING;
 ALTER TABLE developer_profiles ENABLE ROW LEVEL SECURITY;
 
 -- Allow public read access to developer profile
+DROP POLICY IF EXISTS "Public profiles are viewable by everyone" ON developer_profiles;
 CREATE POLICY "Public profiles are viewable by everyone" ON developer_profiles
     FOR SELECT USING (true);
 
 -- Allow admins to update the developer profile
+DROP POLICY IF EXISTS "Admins can update developer profiles" ON developer_profiles;
 CREATE POLICY "Admins can update developer profiles" ON developer_profiles
     FOR ALL USING (
         EXISTS (

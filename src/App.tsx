@@ -17,6 +17,7 @@ import Chat from './pages/Chat';
 import SearchHistory from './pages/SearchHistory';
 import Settings from './pages/Settings';
 import Admin from './pages/Admin';
+import AdminLogin from './pages/AdminLogin';
 import NotFound from './pages/NotFound';
 import StudentChatBot from './components/StudentChatBot';
 import DeveloperProfile from './pages/DeveloperProfile';
@@ -154,7 +155,7 @@ function App() {
         <Route path="/signup" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/verify" element={<Verify />} />
-        <Route path="/admin-login" element={<Navigate to="/login" replace />} />
+        <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/developer" element={<DeveloperProfile />} />
 
         {/* Student Protected Routes */}
@@ -169,7 +170,7 @@ function App() {
         <Route path="/settings" element={<StudentRoute><Settings /></StudentRoute>} />
 
         {/* Admin Protected Routes */}
-        <Route path="/admin/login" element={<Navigate to="/login" replace />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin" element={
           <AdminRoute>
             <Admin />

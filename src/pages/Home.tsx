@@ -436,7 +436,7 @@ export default function Home() {
                     Manage institutions dynamically. Add new campuses, modify parameters, coordinates, and categories, updating the registry in real-time.
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs text-pink-400 font-semibold cursor-pointer" onClick={() => navigate('/login')}>
+                <div className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs text-pink-400 font-semibold cursor-pointer" onClick={() => navigate('/admin/login')}>
                   <span>Open Admin Portal</span>
                   <ArrowRight size={14} />
                 </div>

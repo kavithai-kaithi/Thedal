@@ -331,6 +331,7 @@ export default function Admin() {
                     className="w-full px-4 py-2.5 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-white text-sm transition-all cursor-pointer"
                   >
                     <option value="Engineering" className="bg-neutral-900">Engineering</option>
+                    <option value="Arts & Science" className="bg-neutral-900">Arts & Science / Kalai</option>
                     <option value="Medical" className="bg-neutral-900">Medical</option>
                     <option value="Management" className="bg-neutral-900">Management</option>
                     <option value="Design" className="bg-neutral-900">Design</option>

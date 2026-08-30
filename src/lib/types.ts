@@ -16,4 +16,5 @@ export interface College {
   city?: string;
   district?: string;
   imageUrl?: string;
+  landmark?: string;
 }

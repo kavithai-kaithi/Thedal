@@ -90,6 +90,7 @@ const mapStyles = [
 interface MapProps {
   onCollegeSelect: (college: College) => void;
   selectedCollegeId?: string;
+  typeFilter?: 'Engineering' | 'Arts & Science';
 }
 
 // Helper to jitter overlapping markers dynamically using a tight, deterministic scatter
@@ -126,7 +127,7 @@ const jitterCoordinates = (collegeList: College[]) => {
   });
 };
 
-export default function Map({ onCollegeSelect, selectedCollegeId }: MapProps) {
+export default function Map({ onCollegeSelect, selectedCollegeId, typeFilter }: MapProps) {
   const { colleges } = useCollegeStore();
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
@@ -135,8 +136,13 @@ export default function Map({ onCollegeSelect, selectedCollegeId }: MapProps) {
 
   const [map, setMap] = useState<google.maps.Map | null>(null);
 
+  // Filter colleges based on type if typeFilter is provided
+  const filteredColleges = typeFilter 
+    ? colleges.filter(c => c.type === typeFilter) 
+    : colleges;
+
   // Apply jittering to coordinates
-  const processedColleges = jitterCoordinates(colleges);
+  const processedColleges = jitterCoordinates(filteredColleges);
   const selectedCollege = processedColleges.find(c => c.id === selectedCollegeId);
 
   useEffect(() => {

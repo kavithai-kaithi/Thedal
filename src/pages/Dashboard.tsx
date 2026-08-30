@@ -17,6 +17,7 @@ export default function Dashboard() {
 
   const [showWelcome, setShowWelcome] = useState(false);
   const [welcomeName, setWelcomeName] = useState('');
+  const [activeMapTab, setActiveMapTab] = useState<'Engineering' | 'Arts & Science'>('Engineering');
 
   useEffect(() => {
     async function loadWelcomeUser() {
@@ -96,10 +97,11 @@ export default function Dashboard() {
 
   const getCollegeType = (query: string): string => {
     const q = query.toLowerCase();
+    if (q.includes('arts') || q.includes('science') || q.includes('kalai') || q.includes('ariviyal')) return 'Arts & Science';
     if (q.includes('tech') || q.includes('eng') || q.includes('iit') || q.includes('nit') || q.includes('inst')) return 'Engineering';
     if (q.includes('med') || q.includes('aiims') || q.includes('dent') || q.includes('health') || q.includes('pharm')) return 'Medical';
     if (q.includes('manag') || q.includes('iim') || q.includes('busin') || q.includes('mba')) return 'Management';
-    if (q.includes('design') || q.includes('nid') || q.includes('nift') || q.includes('art')) return 'Design';
+    if (q.includes('design') || q.includes('nid') || q.includes('nift')) return 'Design';
     return 'Other';
   };
 
@@ -174,6 +176,9 @@ export default function Dashboard() {
 
       if (match) {
         setSelectedCollege(match);
+        if (match.type === 'Engineering' || match.type === 'Arts & Science') {
+          setActiveMapTab(match.type);
+        }
         setSearchLoading(false);
         return;
       }
@@ -187,6 +192,9 @@ export default function Dashboard() {
         );
         if (added) {
           setSelectedCollege(added);
+          if (added.type === 'Engineering' || added.type === 'Arts & Science') {
+            setActiveMapTab(added.type);
+          }
           setSearchLoading(false);
           return;
         }
@@ -355,9 +363,38 @@ export default function Dashboard() {
           </form>
         </div>
 
+        {/* Map Type Switcher Tabs */}
+        <div className="absolute top-36 md:top-24 left-1/2 -translate-x-1/2 z-[5] flex items-center gap-1 bg-slate-950/80 backdrop-blur-xl p-1 border border-white/10 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+          <button
+            type="button"
+            onClick={() => setActiveMapTab('Engineering')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+              activeMapTab === 'Engineering'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-indigo-500/20'
+                : 'text-gray-400 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <GraduationCap size={14} />
+            <span>Engineering Map</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveMapTab('Arts & Science')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+              activeMapTab === 'Arts & Science'
+                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-500/20'
+                : 'text-gray-400 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <Sparkles size={14} />
+            <span>Arts & Science Map</span>
+          </button>
+        </div>
+
         {/* Map */}
         <Map
           selectedCollegeId={selectedCollege?.id}
+          typeFilter={activeMapTab}
           onCollegeSelect={(college) => {
             setSelectedCollege(college);
             recordSearch(college.name);
@@ -374,7 +411,7 @@ export default function Dashboard() {
       {/* College count badge */}
       {colleges.length > 0 && (
         <div className="absolute bottom-4 left-4 z-10 glass px-3 py-1.5 rounded-full text-xs text-white/60 border border-white/10">
-          {colleges.length} colleges loaded
+          {colleges.filter(c => c.type === activeMapTab).length} {activeMapTab} colleges loaded
         </div>
       )}
     </div>

@@ -228,6 +228,10 @@ export default function CollegeSidebar({ college, onClose }: CollegeSidebarProps
                       ['B.E. Computer Science', 'B.Tech Information Technology', 'B.E. Electronics & Communication', 'B.E. Electrical & Electronics', 'B.Tech AI & Data Science'].map((c, i) => (
                         <span key={i} className="text-xs bg-white/5 border border-white/10 rounded-lg px-2.5 py-1 text-gray-300">{c}</span>
                       ))
+                    ) : college.type === 'Arts & Science' ? (
+                      ['B.Sc. Computer Science', 'B.Com. Commerce', 'B.C.A. Computer Applications', 'B.A. English Literature', 'B.Sc. Mathematics', 'B.B.A. Business Administration'].map((c, i) => (
+                        <span key={i} className="text-xs bg-white/5 border border-white/10 rounded-lg px-2.5 py-1 text-gray-300">{c}</span>
+                      ))
                     ) : (
                       ['Bachelor of Medicine (MBBS)', 'B.Sc. Nursing', 'Bachelor of Dental Surgery (BDS)', 'Bachelor of Pharmacy'].map((c, i) => (
                         <span key={i} className="text-xs bg-white/5 border border-white/10 rounded-lg px-2.5 py-1 text-gray-300">{c}</span>

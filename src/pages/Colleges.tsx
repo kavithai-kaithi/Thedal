@@ -58,6 +58,7 @@ export default function Colleges() {
             >
               <option value="All">All Categories</option>
               <option value="Engineering">Engineering</option>
+              <option value="Arts & Science">Arts & Science / Kalai</option>
               <option value="Medical">Medical</option>
               <option value="Management">Management</option>
               <option value="Design">Design</option>

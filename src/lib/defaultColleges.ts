@@ -1,6 +1,7 @@
 import type { College } from './types';
+import { ARTS_SCIENCE_COLLEGES } from './artsScienceColleges';
 
-export const DEFAULT_COLLEGES: College[] = [
+const ENGINEERING_COLLEGES: College[] = [
   {
     "id": "sn-4672",
     "name": "Ganapathy Chettiar College of Engineering and Technology",
@@ -2846,4 +2847,9 @@ export const DEFAULT_COLLEGES: College[] = [
     "lng": 76.728,
     "type": "Engineering"
   }
+];
+
+export const DEFAULT_COLLEGES: College[] = [
+  ...ENGINEERING_COLLEGES,
+  ...ARTS_SCIENCE_COLLEGES
 ];
