@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Navigation2, Building, Briefcase, Users, Star, Loader2, Info, Quote, BookOpen, Phone, Mail, Globe } from 'lucide-react';
 import { getCollegeInsights } from '../lib/gemini';
 import type { College } from '../lib/store';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 
 interface CollegeSidebarProps {
   college: College | null;
@@ -76,35 +76,15 @@ export default function CollegeSidebar({ college, onClose }: CollegeSidebarProps
     localStorage.setItem('thedal_favorites', JSON.stringify(ids));
     setIsBookmarked(nextBookmarked);
 
-    // Sync to Supabase if configured
-    if (import.meta.env.VITE_SUPABASE_URL) {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          const { data: profile } = await supabase
-            .from('student_profiles')
-            .select('id')
-            .eq('user_id', user.id)
-            .single();
-
-          if (profile) {
-            if (nextBookmarked) {
-              await supabase.from('favorite_colleges').insert({
-                student_id: profile.id,
-                college_id: college.id
-              });
-            } else {
-              await supabase
-                .from('favorite_colleges')
-                .delete()
-                .eq('student_id', profile.id)
-                .eq('college_id', college.id);
-            }
-          }
-        }
-      } catch (err) {
-        console.warn("Failed to sync bookmark to Supabase:", err);
+    // Sync bookmark with server
+    try {
+      if (nextBookmarked) {
+        await api.addFavorite(college.id);
+      } else {
+        await api.removeFavorite(college.id);
       }
+    } catch (err) {
+      console.warn('Failed to sync bookmark:', err);
     }
   };
 

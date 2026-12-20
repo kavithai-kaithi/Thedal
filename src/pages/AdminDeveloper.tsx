@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save, Loader2, Camera, User, Link as LinkIcon, MessageCircle } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 
 export default function AdminDeveloper() {
   const navigate = useNavigate();
@@ -18,37 +18,18 @@ export default function AdminDeveloper() {
 
   useEffect(() => {
     async function fetchDeveloperData() {
-      if (import.meta.env.VITE_SUPABASE_URL) {
-        try {
-          const { data } = await supabase
-            .from('developer_profiles')
-            .select('*')
-            .limit(1)
-            .single();
-
-          if (data) {
-            setName(data.name || '');
-            setBio(data.bio || '');
-            setWhatsapp(data.whatsapp_number || '');
-            setGithub(data.github_url || '');
-            setLinkedin(data.linkedin_url || '');
-            setAvatar(data.photo_url || '');
-          }
-        } catch (err) {
-          console.error("Failed to fetch developer details:", err);
+      try {
+        const data = await api.getDeveloperProfile();
+        if (data) {
+          setName(data.name || '');
+          setBio(data.bio || '');
+          setWhatsapp(data.whatsapp_number || '');
+          setGithub(data.github_url || '');
+          setLinkedin(data.linkedin_url || '');
+          setAvatar(data.photo_url || '');
         }
-      } else {
-        // Fallback for mock mode
-        const mockDev = localStorage.getItem('mock_developer_profile');
-        if (mockDev) {
-          const parsed = JSON.parse(mockDev);
-          setName(parsed.name || '');
-          setBio(parsed.bio || '');
-          setWhatsapp(parsed.whatsapp_number || '');
-          setGithub(parsed.github_url || '');
-          setLinkedin(parsed.linkedin_url || '');
-          setAvatar(parsed.photo_url || '');
-        }
+      } catch (err) {
+        console.error('Failed to fetch developer details:', err);
       }
       setFetching(false);
     }
@@ -108,25 +89,13 @@ export default function AdminDeveloper() {
       photo_url: avatar
     };
 
-    if (import.meta.env.VITE_SUPABASE_URL) {
-      try {
-        // Always updating the seeded ID: 00000000-0000-0000-0000-000000000001
-        const { error } = await supabase
-          .from('developer_profiles')
-          .update(devData)
-          .eq('id', '00000000-0000-0000-0000-000000000001');
-
-        if (error) throw error;
-        
-        localStorage.setItem('mock_developer_profile', JSON.stringify(devData));
-        setSaveSuccess(true);
-      } catch (err) {
-        console.error("Failed to save developer details:", err);
-        alert("Failed to save details to database.");
-      }
-    } else {
+    try {
+      await api.updateDeveloperProfile(devData);
       localStorage.setItem('mock_developer_profile', JSON.stringify(devData));
       setSaveSuccess(true);
+    } catch (err) {
+      console.error('Failed to save developer details:', err);
+      alert('Failed to save details. Please try again.');
     }
     
     setLoading(false);

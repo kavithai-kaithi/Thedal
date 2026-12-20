@@ -1,16 +1,97 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
-import { ArrowLeft, User, Mail, BookOpen, GraduationCap, Save, CheckCircle2, Sparkles, Sun, Moon, Database } from 'lucide-react';
+import { api } from '../lib/api';
+import { ArrowLeft, User, Mail, BookOpen, GraduationCap, Save, CheckCircle2, Sparkles, Sun, Moon } from 'lucide-react';
 import { useCollegeStore } from '../lib/store';
+
+const ENGINEERING_COURSES = [
+  'B.E. Computer Science and Engineering',
+  'B.Tech Information Technology',
+  'B.Tech Artificial Intelligence and Data Science',
+  'B.E. Artificial Intelligence and Machine Learning',
+  'B.E. Cyber Security',
+  'B.E. Electronics and Communication Engineering',
+  'B.E. Electrical and Electronics Engineering',
+  'B.E. Mechanical Engineering',
+  'B.E. Civil Engineering',
+  'B.E. Mechatronics Engineering',
+  'B.E. Robotics and Automation',
+  'B.E. Aerospace Engineering',
+  'B.E. Automobile Engineering',
+  'B.E. Biomedical Engineering',
+  'B.Tech Biotechnology',
+  'B.Tech Chemical Engineering',
+  'B.Tech Food Technology',
+  'B.Tech Textile Technology',
+  'B.Arch Architecture',
+];
+
+const ARTS_SCIENCE_COURSES = [
+  'B.Sc. Computer Science',
+  'BCA (Bachelor of Computer Applications)',
+  'B.Sc. Information Technology',
+  'B.Sc. Data Science',
+  'B.Sc. Artificial Intelligence',
+  'B.Sc. Mathematics',
+  'B.Sc. Physics',
+  'B.Sc. Chemistry',
+  'B.Sc. Biotechnology',
+  'B.Sc. Microbiology',
+  'B.Sc. Psychology',
+  'B.Sc. Visual Communication',
+  'B.Com (General)',
+  'B.Com (Computer Applications)',
+  'B.Com (Accounting & Finance)',
+  'B.Com (Professional Accounting)',
+  'BBA (Bachelor of Business Administration)',
+  'B.A. English Literature',
+  'B.A. Tamil Literature',
+  'B.A. Economics',
+  'B.A. History',
+  'B.A. Political Science',
+  'B.A. Journalism & Mass Communication',
+  'B.A. Sociology',
+];
+
+const EDUCATION_OPTIONS = [
+  '10th Standard (SSLC)',
+  '12th Standard (HSC)',
+  'Diploma',
+  'Undergraduate (UG)',
+  'Postgraduate (PG)',
+  'ITI / Vocational',
+  'Other',
+];
+
+const PRESET_EDUCATION_OPTIONS = EDUCATION_OPTIONS.filter((opt) => opt !== 'Other');
+
+function normalizeDateForInput(value: any): string {
+  if (!value) return '';
+  const str = String(value).trim();
+  const iso = str.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (iso) return iso[1];
+  const dmy = str.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+  if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+  return '';
+}
+
+function normalizeEducationOption(value: any): string {
+  if (!value) return '12th Standard (HSC)';
+  const str = String(value).trim();
+  const lower = str.toLowerCase();
+  if (lower.includes('diplom')) return 'Diploma';
+  if (lower === '12th standard' || lower.includes('12th')) return '12th Standard (HSC)';
+  if (lower === '10th standard' || lower.includes('10th')) return '10th Standard (SSLC)';
+  return str;
+}
 
 export default function Profile() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useCollegeStore();
   const [loading, setLoading] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [email, setEmail] = useState('');
-  const [dbConnected, setDbConnected] = useState(false);
 
   // Personal Info
   const [firstName, setFirstName] = useState('');
@@ -26,12 +107,12 @@ export default function Profile() {
   const [avatar, setAvatar] = useState('');
 
   // Education
-  const [currentEducation, setCurrentEducation] = useState('12th Standard');
-  const [educationLevel, setEducationLevel] = useState('High School');
+  const [currentEducation, setCurrentEducation] = useState('12th Standard (HSC)');
+  const [customEducation, setCustomEducation] = useState('');
   const [percentage, setPercentage] = useState('');
 
   // Preferences
-  const [preferredCourse, setPreferredCourse] = useState('B.E. Computer Science');
+  const [preferredCourse, setPreferredCourse] = useState('B.E. Computer Science and Engineering');
   const [preferredCity, setPreferredCity] = useState('Chennai');
   const [maxFee, setMaxFee] = useState('150000');
 
@@ -86,7 +167,7 @@ export default function Profile() {
         if (parsed.firstName) setFirstName(parsed.firstName);
         if (parsed.lastName) setLastName(parsed.lastName);
         if (parsed.phone) setPhone(parsed.phone);
-        if (parsed.dob) setDob(parsed.dob);
+        if (parsed.dob) setDob(normalizeDateForInput(parsed.dob));
         if (parsed.gender) setGender(parsed.gender);
         if (parsed.city) setCity(parsed.city);
         if (parsed.district) setDistrict(parsed.district);
@@ -94,49 +175,56 @@ export default function Profile() {
         if (parsed.pincode) setPincode(parsed.pincode);
         if (parsed.bio) setBio(parsed.bio);
         if (parsed.avatar) setAvatar(parsed.avatar);
-        if (parsed.currentEducation) setCurrentEducation(parsed.currentEducation);
-        if (parsed.educationLevel) setEducationLevel(parsed.educationLevel);
+        if (parsed.currentEducation) {
+          const normalized = normalizeEducationOption(parsed.currentEducation);
+          if (PRESET_EDUCATION_OPTIONS.includes(normalized)) {
+            setCurrentEducation(normalized);
+            setCustomEducation('');
+          } else {
+            setCurrentEducation('Other');
+            setCustomEducation(normalized === 'Other' ? '' : normalized);
+          }
+        }
         if (parsed.percentage) setPercentage(parsed.percentage);
         if (parsed.preferredCourse) setPreferredCourse(parsed.preferredCourse);
         if (parsed.preferredCity) setPreferredCity(parsed.preferredCity);
         if (parsed.maxFee) setMaxFee(parsed.maxFee);
       }
 
-      if (import.meta.env.VITE_SUPABASE_URL) {
-        const { data: { user } } = await supabase.auth.getUser();
+      try {
+        const { user } = await api.getMe();
         if (user) {
           setEmail(user.email || '');
-          const { data: profile } = await supabase.from('student_profiles').select('*').eq('user_id', user.id).single();
+          const { profile, education, preferences } = await api.getProfile();
           if (profile) {
             setFirstName(profile.first_name || '');
             setLastName(profile.last_name || '');
             setPhone(profile.phone || '');
-            setDob(profile.date_of_birth || '');
+            setDob(normalizeDateForInput(profile.date_of_birth));
             setGender(profile.gender || 'Male');
             setCity(profile.city || '');
             setDistrict(profile.district || '');
             setState(profile.state || 'Tamil Nadu');
             setPincode(profile.pincode || '');
             setBio(profile.bio || '');
-            setCurrentEducation(profile.current_education || '12th Standard');
-            setEducationLevel(profile.education_level || 'High School');
+            const normalizedEdu = normalizeEducationOption(profile.current_education);
+            if (PRESET_EDUCATION_OPTIONS.includes(normalizedEdu)) {
+              setCurrentEducation(normalizedEdu);
+              setCustomEducation('');
+            } else {
+              setCurrentEducation('Other');
+              setCustomEducation(normalizedEdu === 'Other' ? '' : normalizedEdu);
+            }
             if (profile.profile_image_url) setAvatar(profile.profile_image_url);
 
-            const { data: edu } = await supabase.from('student_education').select('*').eq('student_id', profile.id).single();
-            if (edu) {
-              if (edu.percentage) setPercentage(edu.percentage.toString());
-            }
-
-            const { data: prefs } = await supabase.from('student_preferences').select('*').eq('student_id', profile.id).single();
-            if (prefs) {
-              if (prefs.preferred_course) setPreferredCourse(prefs.preferred_course);
-              if (prefs.preferred_city) setPreferredCity(prefs.preferred_city);
-              if (prefs.max_annual_fee) setMaxFee(prefs.max_annual_fee.toString());
-            }
-
-            setDbConnected(true);
+            if (education?.percentage) setPercentage(education.percentage.toString());
+            if (preferences?.preferred_course) setPreferredCourse(preferences.preferred_course);
+            if (preferences?.preferred_city) setPreferredCity(preferences.preferred_city);
+            if (preferences?.max_annual_fee) setMaxFee(preferences.max_annual_fee.toString());
           }
         }
+      } catch (err) {
+        console.warn('Could not load profile details:', err);
       }
     };
     loadSessionUser();
@@ -146,8 +234,13 @@ export default function Profile() {
     e.preventDefault();
     setLoading(true);
     setSaveSuccess(false);
+    setSaveError(null);
 
-    // Save to localStorage mock session
+    const normalizedDob = normalizeDateForInput(dob);
+    const resolvedEducation =
+      currentEducation === 'Other' ? customEducation.trim() || 'Other' : currentEducation;
+
+    // Save to localStorage session cache
     const mockUser = localStorage.getItem('mock_user_session') || '{}';
     const parsed = JSON.parse(mockUser);
     const updated = {
@@ -155,15 +248,15 @@ export default function Profile() {
       firstName,
       lastName,
       phone,
-      dob,
+      dob: normalizedDob,
       gender,
       city,
       district,
       state,
       pincode,
       bio,
-      currentEducation,
-      educationLevel,
+      currentEducation: resolvedEducation,
+      educationLevel: resolvedEducation,
       percentage,
       preferredCourse,
       preferredCity,
@@ -172,58 +265,37 @@ export default function Profile() {
     };
     localStorage.setItem('mock_user_session', JSON.stringify(updated));
 
-    // Try saving to Supabase if configured
+    // Save profile to server
     try {
-      if (import.meta.env.VITE_SUPABASE_URL) {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          const profileData = {
-            user_id: user.id,
-            first_name: firstName,
-            last_name: lastName,
-            phone,
-            date_of_birth: dob || null,
-            gender,
-            city,
-            district,
-            state,
-            pincode,
-            bio,
-            current_education: currentEducation,
-            education_level: educationLevel,
-            profile_image_url: avatar,
-            email: user.email || '',
-            preferred_course: preferredCourse,
-          };
-
-          const { data: savedProfile, error } = await supabase.from('student_profiles').upsert(profileData, { onConflict: 'user_id' }).select('id').single();
-          if (error) throw error;
-          
-          if (savedProfile) {
-            const prefsData = {
-              student_id: savedProfile.id,
-              preferred_course: preferredCourse,
-              preferred_city: preferredCity,
-              max_annual_fee: maxFee ? parseFloat(maxFee) : null,
-            };
-            await supabase.from('student_preferences').upsert(prefsData, { onConflict: 'student_id' });
-
-            await supabase.from('student_education').delete().eq('student_id', savedProfile.id);
-            await supabase.from('student_education').insert({
-              student_id: savedProfile.id,
-              percentage: percentage ? parseFloat(percentage) : null,
-              education_level: educationLevel,
-              course_name: currentEducation
-            });
-          }
-        }
+      const { profile: savedProfile } = await api.saveProfile({
+        first_name: firstName,
+        last_name: lastName,
+        phone,
+        date_of_birth: normalizedDob || null,
+        gender,
+        city,
+        district,
+        state,
+        pincode,
+        bio,
+        current_education: resolvedEducation,
+        education_level: resolvedEducation,
+        profile_image_url: avatar,
+        preferred_course: preferredCourse,
+        preferred_city: preferredCity,
+        max_annual_fee: maxFee ? parseFloat(maxFee) : null,
+        percentage: percentage ? parseFloat(percentage) : null,
+      });
+      if (savedProfile?.date_of_birth) {
+        const cleanDob = normalizeDateForInput(savedProfile.date_of_birth);
+        setDob(cleanDob);
+        localStorage.setItem('mock_user_session', JSON.stringify({ ...updated, dob: cleanDob }));
       }
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
-    } catch (err) {
-      console.warn("Supabase upsert failed, fall back to local storage only:", err);
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch (err: any) {
+      console.warn('Profile save failed:', err);
+      setSaveError(err?.message || 'Could not save profile right now. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -259,12 +331,6 @@ export default function Profile() {
             </button>
           </div>
           <div className="flex items-center gap-3">
-            {import.meta.env.VITE_SUPABASE_URL && (
-              <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${dbConnected ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'}`}>
-                <Database size={12} />
-                {dbConnected ? 'Database Synced' : 'Syncing...'}
-              </div>
-            )}
             <div className="flex items-center gap-2 text-purple-400 font-semibold bg-purple-500/10 border border-purple-500/20 px-3 py-1 rounded-full text-xs">
               <Sparkles size={14} /> Student Profile Center
             </div>
@@ -395,23 +461,15 @@ export default function Profile() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Current Education</label>
-                  <input 
-                    type="text" 
-                    value={currentEducation} 
-                    onChange={e => setCurrentEducation(e.target.value)} 
-                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-white placeholder-white/20 text-sm transition-all"
-                    placeholder="12th Standard Science" 
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Level</label>
-                  <input 
-                    type="text" 
-                    value={educationLevel} 
-                    onChange={e => setEducationLevel(e.target.value)} 
-                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-white placeholder-white/20 text-sm transition-all"
-                    placeholder="High School" 
-                  />
+                  <select
+                    value={currentEducation}
+                    onChange={e => setCurrentEducation(e.target.value)}
+                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-white text-sm transition-all"
+                  >
+                    {EDUCATION_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt} className="bg-slate-900">{opt}</option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Percentage / CGPA</label>
@@ -423,6 +481,19 @@ export default function Profile() {
                     placeholder="92%" 
                   />
                 </div>
+                {currentEducation === 'Other' && (
+                  <div className="md:col-span-2">
+                    <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Enter Your Education Information</label>
+                    <input
+                      type="text"
+                      value={customEducation}
+                      onChange={e => setCustomEducation(e.target.value)}
+                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-white placeholder-white/20 text-sm transition-all"
+                      placeholder="e.g., B.Ed, Polytechnic Lateral Entry, Vocational Certificate..."
+                      required
+                    />
+                  </div>
+                )}
               </div>
             </div>
 
@@ -434,13 +505,34 @@ export default function Profile() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Preferred Course</label>
-                  <input 
-                    type="text" 
-                    value={preferredCourse} 
-                    onChange={e => setPreferredCourse(e.target.value)} 
-                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-white placeholder-white/20 text-sm transition-all"
-                    placeholder="B.E. Computer Science" 
-                  />
+                  <select
+                    value={preferredCourse}
+                    onChange={e => setPreferredCourse(e.target.value)}
+                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-white text-sm transition-all"
+                  >
+                    <option value="" className="bg-slate-900">Select a Course</option>
+                    {preferredCourse &&
+                      !ENGINEERING_COURSES.includes(preferredCourse) &&
+                      !ARTS_SCIENCE_COURSES.includes(preferredCourse) && (
+                        <option value={preferredCourse} className="bg-slate-900">
+                          {preferredCourse}
+                        </option>
+                      )}
+                    <optgroup label="Engineering" className="bg-slate-900 text-blue-300 font-semibold">
+                      {ENGINEERING_COURSES.map((course) => (
+                        <option key={course} value={course} className="bg-slate-900 text-white font-normal">
+                          {course}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Arts & Science" className="bg-slate-900 text-purple-300 font-semibold">
+                      {ARTS_SCIENCE_COURSES.map((course) => (
+                        <option key={course} value={course} className="bg-slate-900 text-white font-normal">
+                          {course}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Preferred Location</label>
@@ -484,6 +576,11 @@ export default function Profile() {
                   <div className="flex items-center gap-2 text-green-400 bg-green-500/10 border border-green-500/20 px-4 py-2.5 rounded-xl text-sm font-semibold animate-bounce">
                     <CheckCircle2 size={18} />
                     <span>Profile saved successfully!</span>
+                  </div>
+                )}
+                {saveError && (
+                  <div className="flex items-center gap-2 text-red-400 bg-red-500/10 border border-red-500/20 px-4 py-2.5 rounded-xl text-sm font-semibold">
+                    <span>{saveError}</span>
                   </div>
                 )}
               </div>

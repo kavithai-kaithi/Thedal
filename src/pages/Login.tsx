@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sparkles, MapPin, GraduationCap, ArrowRight, Loader2, ArrowLeft, Eye, EyeOff } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 import { motion } from 'motion/react';
 
 export default function Login() {
@@ -17,47 +17,15 @@ export default function Login() {
     setLoading(true);
     setError(null);
     try {
-      // Exchange Google ID Token with Supabase
-      if (!import.meta.env.VITE_SUPABASE_URL) {
-        // If supabase is not configured, mock a successful login!
-        updateMockSession("google-user@example.com", "student");
-        registerMockStudent("google-user@example.com");
-        navigate("/dashboard");
-        return;
+      const { user } = await api.loginWithGoogle(response.credential);
+      if (user?.email) {
+        updateMockSession(user.email, user.role || 'student');
+        registerMockStudent(user.email);
       }
-
-      const { data, error } = await supabase.auth.signInWithIdToken({
-        provider: "google",
-        token: response.credential,
-      });
-
-      if (error) throw error;
-
-      // Successful login
-      if (data?.user?.email) {
-        updateMockSession(data.user.email, "student");
-        registerMockStudent(data.user.email);
-        
-        // Also insert profile in supabase if not exists
-        try {
-          await supabase.from('student_profiles').insert({
-            id: data.user.id,
-            user_id: data.user.id,
-            email: data.user.email,
-            first_name: data.user.email.split('@')[0],
-            last_name: 'Student',
-            city: 'Chennai',
-            current_education: '12th Standard',
-            preferred_course: 'B.E. Computer Science'
-          });
-        } catch (e) {
-          // Profile might already exist
-        }
-      }
-      navigate("/dashboard");
+      navigate('/dashboard');
     } catch (err: any) {
-      console.error("Google sign in failed:", err.message || err);
-      setError(err.message || "Google Sign-In failed. Please try again.");
+      console.error('Google sign in failed:', err.message || err);
+      setError(err.message || 'Google Sign-In failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -132,68 +100,20 @@ export default function Login() {
     const cleanEmail = email.trim().toLowerCase();
     const cleanPassword = password.trim();
 
-    const isDemoAdmin = cleanEmail === 'admin@example.com' && (
-      cleanPassword === 'AdminPassword123!' ||
-      cleanPassword === 'adminpassword123' ||
-      cleanPassword === 'admin123' ||
-      cleanPassword === 'admin'
-    );
-
-    if (isDemoAdmin) {
-      updateMockSession(cleanEmail, 'admin');
-      setTimeout(() => {
-        setLoading(false);
-        navigate('/admin');
-      }, 800);
-      return;
-    }
-
-    // If Supabase is NOT configured, use the mock student bypass
-    if (!import.meta.env.VITE_SUPABASE_URL) {
-      updateMockSession(cleanEmail, 'student');
-      registerMockStudent(cleanEmail);
-      setTimeout(() => {
-        setLoading(false);
-        navigate('/dashboard');
-      }, 800);
-      return;
-    }
-
-    // Supabase IS configured - ALWAYS use real auth
     try {
-      if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password: cleanPassword });
-        if (error) throw error;
-      } else {
-        const { data: signUpData, error } = await supabase.auth.signUp({ email: cleanEmail, password: cleanPassword });
-        if (error) throw error;
-        if (signUpData?.user) {
-          try {
-            await supabase.from('student_profiles').insert({
-              id: signUpData.user.id,
-              user_id: signUpData.user.id,
-              email: cleanEmail,
-              first_name: cleanEmail.split('@')[0],
-              last_name: 'Student',
-              city: 'Chennai',
-              current_education: '12th Standard',
-              preferred_course: 'B.E. Computer Science'
-            });
-          } catch (e) {
-            console.warn("Failed to create profile in Supabase:", e);
-          }
-        }
-      }
+      const authResult = isLogin
+        ? await api.login(cleanEmail, cleanPassword)
+        : await api.signup(cleanEmail, cleanPassword);
 
-      const role = cleanEmail === 'admin@example.com' ? 'admin' : 'student';
+      const role = authResult.user?.role || (cleanEmail === 'admin@example.com' ? 'admin' : 'student');
       updateMockSession(cleanEmail, role);
       if (role === 'student') {
         registerMockStudent(cleanEmail);
       }
       navigate(role === 'admin' ? '/admin' : '/dashboard');
     } catch (err: any) {
-      console.error("Supabase authentication failed:", err.message || err);
-      setError(err.message || "Authentication failed. Please verify your credentials.");
+      console.error('Authentication failed:', err.message || err);
+      setError(err.message || 'Authentication failed. Please verify your credentials.');
     } finally {
       setLoading(false);
     }
