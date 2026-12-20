@@ -1,7 +1,7 @@
 # AI College Finder – Database & Storage
 
 ## 1. Recommended Database
-PostgreSQL is recommended, with Supabase providing hosted PostgreSQL and related services.
+PostgreSQL is used as the primary relational database for the application.
 
 ## 2. Main Tables
 

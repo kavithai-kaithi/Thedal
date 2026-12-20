@@ -56,13 +56,23 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'admin@example.com').trim().toLo
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'AdminPassword123!';
 const SESSION_DAYS = 7;
 
-const pool = new pg.Pool({
-  host: process.env.PGHOST || 'localhost',
-  port: Number(process.env.PGPORT || 5432),
-  database: process.env.PGDATABASE || 'ai_college_finder',
-  user: process.env.PGUSER || 'postgres',
-  password: process.env.PGPASSWORD || '',
-});
+const connectionString = process.env.DATABASE_URL || '';
+const useSsl =
+  Boolean(connectionString) &&
+  !/localhost|127\.0\.0\.1/i.test(connectionString);
+
+const pool = connectionString
+  ? new pg.Pool({
+      connectionString,
+      ssl: useSsl ? { rejectUnauthorized: false } : false,
+    })
+  : new pg.Pool({
+      host: process.env.PGHOST || 'localhost',
+      port: Number(process.env.PGPORT || 5432),
+      database: process.env.PGDATABASE || 'ai_college_finder',
+      user: process.env.PGUSER || 'postgres',
+      password: process.env.PGPASSWORD || '',
+    });
 
 // Password hashing helpers (salted scrypt)
 function hashPassword(password) {
@@ -124,6 +134,16 @@ function sendJson(res, status, data) {
 }
 
 function readJsonBody(req, maxBytes = 5 * 1024 * 1024) {
+  if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+    return Promise.resolve(req.body);
+  }
+  if (typeof req.body === 'string') {
+    try {
+      return Promise.resolve(req.body ? JSON.parse(req.body) : {});
+    } catch {
+      return Promise.reject(new Error('Invalid JSON body'));
+    }
+  }
   return new Promise((resolve, reject) => {
     let total = 0;
     const chunks = [];
@@ -846,11 +866,27 @@ async function handleRequest(req, res) {
   }
 }
 
+let initPromise = null;
+function ensureInitialized() {
+  if (!initPromise) {
+    initPromise = seedAdminUser().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  return initPromise;
+}
+
+export async function handler(req, res) {
+  await ensureInitialized();
+  return handleRequest(req, res);
+}
+
 async function start() {
   try {
     const res = await pool.query('SELECT current_database() AS db');
     console.log(`Connected to PostgreSQL database: ${res.rows[0].db}`);
-    await seedAdminUser();
+    await ensureInitialized();
     console.log(`Admin account ready: ${ADMIN_EMAIL}`);
   } catch (err) {
     console.error('Failed to connect to PostgreSQL:', err.message);
@@ -863,4 +899,8 @@ async function start() {
   });
 }
 
-start();
+const isDirectRun =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isDirectRun) {
+  start();
+}

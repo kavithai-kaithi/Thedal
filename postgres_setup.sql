@@ -1,9 +1,9 @@
-﻿-- AI College Finder (Thedal) - Local PostgreSQL Database Setup & Seeding
+-- AI College Finder (Thedal) - Local PostgreSQL Database Setup & Seeding
 
 -- 1. Enable extensions
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- 1b. Local Authentication Tables (replaces Supabase auth.users)
+-- 1b. Authentication Tables
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email VARCHAR(255) NOT NULL UNIQUE,

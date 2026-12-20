@@ -1,93 +1,75 @@
 # Thedal: AI-Powered Interactive College Finder
 
-Thedal is a state-of-the-art Single Page React Application engineered to help students search, compare, and filter educational institutions across Tamil Nadu. It integrates an interactive map locator, dynamic user profile mapping, and an intelligent AI counseling chatbot powered by Gemini Flash API, backed by a production-ready Supabase database layer.
+Thedal is a React Single Page Application built to help students search, compare, and locate engineering and arts & science colleges across Tamil Nadu. It combines an interactive Google Map, student profiles, favorites, search history, and an AI counseling chatbot (**Thiravi**) powered by Google Gemini, backed by **PostgreSQL**.
 
 ---
 
 ## Technical Stack
 
-- **Frontend**: React 19, React Router v7, Zustand, Tailwind CSS, Framer Motion
-- **Database & Authentication**: Supabase (PostgreSQL with RLS policy guards)
-- **AI Services**: Google Gemini API SDK (`@google/generative-ai`)
-- **Geocoding & Maps**: OpenStreetMap Nominatim API, React Google Maps
-- **Linting & Code Quality**: Oxlint
+- **Frontend:** React 19, React Router v7, Zustand, Tailwind CSS, Framer Motion
+- **Backend API:** Node.js HTTP API (`server/index.mjs`) + Vercel Serverless adapter (`api/index.mjs`)
+- **Database & Auth:** PostgreSQL (salted `scrypt` password hashing, hashed sessions, Google ID token verification)
+- **AI & Maps:** Google Gemini API (`@google/generative-ai`), Google Maps, OpenStreetMap Nominatim
 
 ---
 
-## Architecture Overview
+## Database Setup (PostgreSQL)
 
-```
-User (Browser View)
-  │
-  ├──► UI Pages (Home, Dashboard, Compare, Profile, Admin)
-  │      │
-  │      └──► State Management (Zustand: store.ts)
-  │             │
-  │             ├──► Supabase Client Auth & Database CRUD Operations
-  │             ├──► Gemini Generative AI (Chatbot & College Insights)
-  │             └──► OpenStreetMap Nominatim (Dynamic Geocoding)
-```
+1. Create a PostgreSQL database named `ai_college_finder` (or use a cloud PostgreSQL connection string via `DATABASE_URL`).
+2. Run [postgres_setup.sql](postgres_setup.sql) to create all tables, indexes, triggers, and seed 542 Tamil Nadu colleges and locations:
+   ```bash
+   psql -U postgres -d ai_college_finder -f postgres_setup.sql
+   ```
 
----
-
-## Database Schema Design
-
-Thedal's schema utilizes relational PostgreSQL tables with primary key UUID generators, foreign key cascades, auto-updating timestamps, and B-tree indexes:
-
-- **`colleges`**: Stores institution details, codes, affiliations, ownership type, established year, and credentials.
-- **`college_locations`**: Stores geocoded latitude and longitude coordinates associated with each college.
-- **`courses`**: Catalogue of academic degrees and levels.
-- **`college_courses`**: Relational junction table mapping intakes, fees, and eligibility requirements per college.
-- **`student_profiles`**: Personal profile settings mapped directly to Supabase Auth (`auth.users`).
-- **`favorite_colleges`**: Shortlisted college bookmarks per student.
-- **`search_history` & `college_views`**: Logs student telemetry for personalized recommendations.
-- **`admin_profiles`**: Identifies authorized admin users.
+### Main Tables
+- `users` & `sessions`: Authentication accounts and active sessions
+- `colleges` & `college_locations`: Institutions and map coordinates
+- `courses` & `college_courses`: Academic catalog
+- `student_profiles`, `student_education`, `student_preferences`: Student profile & preferences
+- `favorite_colleges`, `search_history`, `college_views`, `student_activities`: Student activity
+- `admin_profiles` & `developer_profiles`: Admin access and developer info
 
 ---
 
-## Setup & Environment Configuration
+## Environment Configuration
 
-Copy `.env.example` to `.env` in the root directory and configure the variables:
+Copy `.env.example` to `.env` and fill in your values:
 
-```ini
-# Supabase Backend Configuration
-VITE_SUPABASE_URL=https://<your-project-id>.supabase.co
-VITE_SUPABASE_ANON_KEY=<your-anonymous-key>
+```env
+# Local PostgreSQL
+PGHOST=localhost
+PGPORT=5432
+PGDATABASE=ai_college_finder
+PGUSER=postgres
+PGPASSWORD=your_postgres_password_here
+API_PORT=4000
 
-# AI Integration Keys
-VITE_GEMINI_API_KEY=<your-gemini-api-key>
+# Or Cloud PostgreSQL (for Vercel / production)
+# DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
 
-# Map Provider API
-VITE_GOOGLE_MAPS_API_KEY=<your-google-maps-api-key>
+# Google & AI Services
+VITE_GOOGLE_MAPS_API_KEY=your_google_maps_api_key_here
+VITE_GEMINI_API_KEY=your_gemini_api_key_here
+VITE_GOOGLE_CLIENT_ID=your_google_client_id_here
 ```
 
-### Seeding Database
-
-To initialize and populate the database with the pre-seeded catalog of 295 institutions and locations:
-1. Open the Supabase SQL editor.
-2. Load and run the contents of [supabase_setup.sql](file:///c:/Users/BALA SUBBRAMANIAN I/OneDrive/Desktop/event/supabase_setup.sql).
-
 ---
 
-## Security Model
-
-1. **Row-Level Security (RLS)**: Public tables (`colleges`, `college_locations`) enforce RLS policies restricting unauthorized database mutation. Only queries satisfying `is_active = true` are selected by default.
-2. **Cryptographic Router Guards**: App router wrappers dynamically query the Supabase session token to verify user and admin roles. Fallback mockup sessions are disabled when an active backend endpoint is configured.
-
----
-
-## Local Development Commands
+## Local Commands
 
 ```bash
-# Install package dependencies
-npm install
-
-# Start local Vite development server
-npm run dev
-
-# Run Oxlint compiler code quality checks
-npm run lint
-
-# Build optimized production bundle
-npm run build
+npm install     # Install dependencies
+npm start       # Start PostgreSQL API server + Vite dev server together
+npm run server  # Start only the PostgreSQL API server (port 4000)
+npm run dev     # Start only the Vite frontend (port 5173)
+npm run build   # TypeScript check + production build
+npm run lint    # Run Oxlint checks
 ```
+
+---
+
+## Deploying to Vercel
+
+1. Set **`DATABASE_URL`** (your cloud PostgreSQL connection string) plus `VITE_GOOGLE_CLIENT_ID`, `VITE_GOOGLE_MAPS_API_KEY`, and `VITE_GEMINI_API_KEY` in Vercel Environment Variables.
+2. Run `postgres_setup.sql` once against that cloud PostgreSQL database.
+3. Deploy `main` — `vercel.json` routes `/api/*` to the PostgreSQL serverless API (`api/index.mjs`) and everything else to the React app.
