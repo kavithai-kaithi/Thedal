@@ -515,7 +515,12 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="z-10 w-full py-6 text-center text-xs text-muted-foreground/60 border-t border-white/5 bg-black/10">
+      <footer className="z-10 w-full py-6 text-center text-xs text-muted-foreground/60 border-t border-white/5 bg-black/10 space-y-2">
+        <div className="flex items-center justify-center gap-4">
+          <Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+          <span>•</span>
+          <Link to="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+        </div>
         <p>© 2026 Thedal. All rights reserved.</p>
       </footer>
     </div>
