@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, History, Search } from 'lucide-react';
 import { useCollegeStore } from '../lib/store';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 
 export default function SearchHistory() {
   const navigate = useNavigate();
@@ -16,34 +16,15 @@ export default function SearchHistory() {
         localHistory = JSON.parse(saved) as string[];
       }
 
-      if (import.meta.env.VITE_SUPABASE_URL) {
-        try {
-          const { data: { user } } = await supabase.auth.getUser();
-          if (user) {
-            const { data: profile } = await supabase
-              .from('student_profiles')
-              .select('id')
-              .eq('user_id', user.id)
-              .single();
-
-            if (profile) {
-              const { data: dbHistory } = await supabase
-                .from('search_history')
-                .select('search_query')
-                .eq('student_id', profile.id)
-                .order('created_at', { ascending: false });
-
-              if (dbHistory && dbHistory.length > 0) {
-                const dbQueries = dbHistory.map(h => h.search_query).filter(Boolean) as string[];
-                const merged = Array.from(new Set([...dbQueries, ...localHistory]));
-                localStorage.setItem('thedal_search_history', JSON.stringify(merged));
-                localHistory = merged;
-              }
-            }
-          }
-        } catch (err) {
-          console.warn("Failed to load search history from Supabase, fallback to local storage:", err);
+      try {
+        const dbQueries = await api.getSearchHistory();
+        if (dbQueries && dbQueries.length > 0) {
+          const merged = Array.from(new Set([...dbQueries, ...localHistory]));
+          localStorage.setItem('thedal_search_history', JSON.stringify(merged));
+          localHistory = merged;
         }
+      } catch (err) {
+        console.warn('Failed to load search history, fallback to local storage:', err);
       }
 
       setHistory(localHistory);
@@ -56,26 +37,10 @@ export default function SearchHistory() {
     setHistory([]);
     localStorage.removeItem('thedal_search_history');
 
-    if (import.meta.env.VITE_SUPABASE_URL) {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          const { data: profile } = await supabase
-            .from('student_profiles')
-            .select('id')
-            .eq('user_id', user.id)
-            .single();
-
-          if (profile) {
-            await supabase
-              .from('search_history')
-              .delete()
-              .eq('student_id', profile.id);
-          }
-        }
-      } catch (err) {
-        console.warn("Failed to clear search history from Supabase:", err);
-      }
+    try {
+      await api.clearSearchHistory();
+    } catch (err) {
+      console.warn('Failed to clear search history:', err);
     }
   };
 

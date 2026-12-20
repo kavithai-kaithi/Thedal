@@ -9,7 +9,7 @@ Users
 React Frontend
   ↓
 API / Backend
-  ├── PostgreSQL / Supabase
+  ├── PostgreSQL
   ├── Authentication
   ├── Google Maps API
   └── AI API
@@ -38,7 +38,7 @@ Responsibilities:
 - Error handling
 
 ## 4. Database Layer
-Recommended: PostgreSQL through Supabase.
+Recommended: PostgreSQL.
 
 Stores:
 - Users

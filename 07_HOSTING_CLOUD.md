@@ -7,15 +7,19 @@ Hosting makes the application accessible on the internet.
 ```text
 Frontend → Vercel / Netlify
 Backend → Cloud server/platform
-Database → Supabase PostgreSQL
+Database → PostgreSQL
 ```
 
 ## 3. Environment Variables
 Typical variables:
 ```text
 DATABASE_URL
-SUPABASE_URL
-SUPABASE_ANON_KEY
+DATABASE_URL
+PGHOST
+PGPORT
+PGDATABASE
+PGUSER
+PGPASSWORD
 AI_API_KEY
 GOOGLE_MAPS_API_KEY
 ```

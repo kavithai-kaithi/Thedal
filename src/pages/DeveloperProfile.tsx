@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, MessageCircle, Code2, Sparkles, Terminal, Link as LinkIcon } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 import { motion } from 'motion/react';
 
 interface Developer {
@@ -26,22 +26,14 @@ export default function DeveloperProfile() {
         setDeveloper(JSON.parse(mockDev));
       }
 
-      // Then try Supabase
-      if (import.meta.env.VITE_SUPABASE_URL) {
-        try {
-          const { data, error } = await supabase
-            .from('developer_profiles')
-            .select('*')
-            .limit(1)
-            .single();
-
-          if (!error && data) {
-            setDeveloper(data as Developer);
-            localStorage.setItem('mock_developer_profile', JSON.stringify(data));
-          }
-        } catch (err) {
-          console.error("Failed to load developer profile:", err);
+      try {
+        const data = await api.getDeveloperProfile();
+        if (data) {
+          setDeveloper(data as Developer);
+          localStorage.setItem('mock_developer_profile', JSON.stringify(data));
         }
+      } catch (err) {
+        console.error('Failed to load developer profile:', err);
       }
       setLoading(false);
     }

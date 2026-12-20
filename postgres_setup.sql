@@ -1,7 +1,29 @@
--- AI College Finder - Supabase Database Setup & Seeding
+-- AI College Finder (Thedal) - Local PostgreSQL Database Setup & Seeding
 
 -- 1. Enable extensions
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- 1b. Authentication Tables
+CREATE TABLE IF NOT EXISTS users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash TEXT,
+    provider VARCHAR(50) NOT NULL DEFAULT 'email',
+    google_sub VARCHAR(255) UNIQUE,
+    role VARCHAR(50) NOT NULL DEFAULT 'student',
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
 
 -- 2. Create tables
 CREATE TABLE IF NOT EXISTS colleges (
@@ -72,7 +94,7 @@ CREATE TABLE IF NOT EXISTS college_courses (
 
 CREATE TABLE IF NOT EXISTS student_profiles (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
     first_name VARCHAR(100) NOT NULL,
     last_name VARCHAR(100),
     email VARCHAR(255),
@@ -159,7 +181,7 @@ CREATE TABLE IF NOT EXISTS student_activities (
 
 CREATE TABLE IF NOT EXISTS admin_profiles (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
     full_name VARCHAR(200) NOT NULL,
     role VARCHAR(50) DEFAULT 'admin',
     is_active BOOLEAN DEFAULT TRUE,
@@ -198,16 +220,8 @@ CREATE INDEX IF NOT EXISTS idx_student_profiles_user ON student_profiles(user_id
 CREATE INDEX IF NOT EXISTS idx_favorite_colleges_student ON favorite_colleges(student_id);
 CREATE INDEX IF NOT EXISTS idx_search_history_student ON search_history(student_id);
 CREATE INDEX IF NOT EXISTS idx_college_views_student ON college_views(student_id);
--- 5. Enable RLS and add basic select policy
+-- 5. Ensure college_code width
 ALTER TABLE colleges ALTER COLUMN college_code TYPE VARCHAR(100);
-
-ALTER TABLE colleges ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Anyone can view colleges" ON colleges;
-CREATE POLICY "Anyone can view colleges" ON colleges FOR SELECT USING (is_active = TRUE);
-
-ALTER TABLE college_locations ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Anyone can view locations" ON college_locations;
-CREATE POLICY "Anyone can view locations" ON college_locations FOR SELECT USING (TRUE);
 
 -- 6. Clean existing data before seeding
 TRUNCATE TABLE colleges CASCADE;
@@ -2422,7 +2436,7 @@ VALUES ('00000000-0000-0000-0000-000000000318', 10.5185, 79.4623, 'Thiruvarur Di
 
 -- Seeding Bharathidasan University Constituent Arts and Science College
 INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
-VALUES ('00000000-0000-0000-0000-000000000319', 'arts-thiruvarur-bharathidasan-university-constituent-arts', 'Bharathidasan University Constituent Arts and Science College', 'Arts & Science', 'Thiruvarur District', 'Thiruvarur', 'Nannilam–Tiruvarur Main Road, EG Nagar, Nannilam, Thiruvarur District, Tamil Nadu 610105', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Tiruvarur/Bharathidasan-University-Constituent-Arts-And-Science-College-Near-Ss-Maniyam-Nagar-Eg-Nagar-Nannilam/9999P4366-4366-220414211445-H8V8_BZDET?trkid=&term=&ncatid=10891805&area=Thiruvarur&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Thiruvarur,%20Tiruvarur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+VALUES ('00000000-0000-0000-0000-000000000319', 'arts-thiruvarur-bharathidasan-university-constituent-arts', 'Bharathidasan University Constituent Arts and Science College', 'Arts & Science', 'Thiruvarur District', 'Thiruvarur', 'Nannilamâ€“Tiruvarur Main Road, EG Nagar, Nannilam, Thiruvarur District, Tamil Nadu 610105', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Tiruvarur/Bharathidasan-University-Constituent-Arts-And-Science-College-Near-Ss-Maniyam-Nagar-Eg-Nagar-Nannilam/9999P4366-4366-220414211445-H8V8_BZDET?trkid=&term=&ncatid=10891805&area=Thiruvarur&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Thiruvarur,%20Tiruvarur&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
 INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
 VALUES ('00000000-0000-0000-0000-000000000319', 10.9854, 79.6123, 'Thiruvarur District', 'https://www.google.com/maps/search/?api=1&query=Bharathidasan%20University%20Constituent%20Arts%20and%20Science%20College%2C%20Nannilam%E2%80%93Tiruvarur%20Main%20Road%2C%20EG%20Nagar%2C%20Nannilam%2C%20Thiruvarur%20District%2C%20Tamil%20Nadu%20610105', TRUE);
 
@@ -2434,7 +2448,7 @@ VALUES ('00000000-0000-0000-0000-000000000320', 10.3541, 79.7214, 'Thiruvarur Di
 
 -- Seeding Global College of Arts & Science
 INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
-VALUES ('00000000-0000-0000-0000-000000000321', 'arts-thiruvarur-global-college-of-arts', 'Global College of Arts & Science', 'Arts & Science', 'Thiruvarur District', 'Thiruvarur', 'No. 421, New Pavukkara Street, Thiruvarur–Thanjavur Highway, Ammaiyappan, Thiruvarur District, Tamil Nadu 613701', NULL, NULL, 'Bharathidasan University', 'https://gcoas.in/contact-us/', TRUE);
+VALUES ('00000000-0000-0000-0000-000000000321', 'arts-thiruvarur-global-college-of-arts', 'Global College of Arts & Science', 'Arts & Science', 'Thiruvarur District', 'Thiruvarur', 'No. 421, New Pavukkara Street, Thiruvarurâ€“Thanjavur Highway, Ammaiyappan, Thiruvarur District, Tamil Nadu 613701', NULL, NULL, 'Bharathidasan University', 'https://gcoas.in/contact-us/', TRUE);
 INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
 VALUES ('00000000-0000-0000-0000-000000000321', 10.7654, 79.5845, 'Thiruvarur District', 'https://www.google.com/maps/search/?api=1&query=Global%20College%20of%20Arts%20%26%20Science%2C%20No.%20421%2C%20New%20Pavukkara%20Street%2C%20Thiruvarur%E2%80%93Thanjavur%20Highway%2C%20Ammaiyappan%2C%20Thiruvarur%20District%2C%20Tamil%20Nadu%20613701', TRUE);
 
@@ -2476,7 +2490,7 @@ VALUES ('00000000-0000-0000-0000-000000000327', 10.7785, 79.1124, 'Thanjavur', '
 
 -- Seeding Marudupandiyar College of Arts and Science
 INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
-VALUES ('00000000-0000-0000-0000-000000000328', 'arts-thanjavur-marudupandiyar-college-of-arts', 'Marudupandiyar College of Arts and Science', 'Arts & Science', 'Thanjavur', 'Thanjavur', 'Trichy–Thanjavur High Road, Pillaiyarpatti, Thanjavur, Tamil Nadu 613403', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
+VALUES ('00000000-0000-0000-0000-000000000328', 'arts-thanjavur-marudupandiyar-college-of-arts', 'Marudupandiyar College of Arts and Science', 'Arts & Science', 'Thanjavur', 'Thanjavur', 'Trichyâ€“Thanjavur High Road, Pillaiyarpatti, Thanjavur, Tamil Nadu 613403', NULL, NULL, 'Bharathidasan University', NULL, TRUE);
 INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
 VALUES ('00000000-0000-0000-0000-000000000328', 10.7687, 79.0623, 'Thanjavur', 'https://www.google.com/maps/search/?api=1&query=Marudupandiyar%20College%20of%20Arts%20and%20Science%2C%20Trichy%E2%80%93Thanjavur%20High%20Road%2C%20Pillaiyarpatti%2C%20Thanjavur%2C%20Tamil%20Nadu%20613403', TRUE);
 
@@ -2518,7 +2532,7 @@ VALUES ('00000000-0000-0000-0000-000000000334', 10.3524, 78.8456, 'Pudukkottai',
 
 -- Seeding M.I.E.T. Arts & Science College
 INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
-VALUES ('00000000-0000-0000-0000-000000000335', 'arts-pudukkottai-miet-arts-science-college', 'M.I.E.T. Arts & Science College', 'Arts & Science', 'Pudukkottai District', 'Pudukkottai', 'Trichy–Pudukkottai Main Road, Gundur, Mathur, Pudukkottai District, Tamil Nadu 622515', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Pudukkottai/M-I-E-T-Arts-Science-College-Mathur/9999P4322-4322-191121002336-V9M1_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Pudukkottai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+VALUES ('00000000-0000-0000-0000-000000000335', 'arts-pudukkottai-miet-arts-science-college', 'M.I.E.T. Arts & Science College', 'Arts & Science', 'Pudukkottai District', 'Pudukkottai', 'Trichyâ€“Pudukkottai Main Road, Gundur, Mathur, Pudukkottai District, Tamil Nadu 622515', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Pudukkottai/M-I-E-T-Arts-Science-College-Mathur/9999P4322-4322-191121002336-V9M1_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Pudukkottai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
 INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
 VALUES ('00000000-0000-0000-0000-000000000335', 10.7023, 78.7845, 'Pudukkottai District', 'https://www.google.com/maps/search/?api=1&query=M.I.E.T.%20Arts%20%26%20Science%20College%2C%20Trichy%E2%80%93Pudukkottai%20Main%20Road%2C%20Gundur%2C%20Mathur%2C%20Pudukkottai%20District%2C%20Tamil%20Nadu%20622515', TRUE);
 
@@ -2530,7 +2544,7 @@ VALUES ('00000000-0000-0000-0000-000000000336', 10.4124, 78.8654, 'Pudukkottai',
 
 -- Seeding Sri Bharathi Arts & Science College for Women
 INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
-VALUES ('00000000-0000-0000-0000-000000000337', 'arts-pudukkottai-sri-bharathi-arts-science', 'Sri Bharathi Arts & Science College for Women', 'Arts & Science', 'Pudukkottai', 'Pudukkottai', 'Pudukkottai–Aranthangi Road, Kaikurichi, Pudukkottai, Tamil Nadu 622303', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Pudukkottai/Sri-Bharathi-Arts-College-Ladies-Kaikurichi/9999P4322-4322-120713111344-E2T3_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Pudukkottai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
+VALUES ('00000000-0000-0000-0000-000000000337', 'arts-pudukkottai-sri-bharathi-arts-science', 'Sri Bharathi Arts & Science College for Women', 'Arts & Science', 'Pudukkottai', 'Pudukkottai', 'Pudukkottaiâ€“Aranthangi Road, Kaikurichi, Pudukkottai, Tamil Nadu 622303', NULL, NULL, 'Bharathidasan University', 'https://www.justdial.com/Pudukkottai/Sri-Bharathi-Arts-College-Ladies-Kaikurichi/9999P4322-4322-120713111344-E2T3_BZDET?trkid=&term=&ncatid=10891805&area=&search=Top%20Arts%20Institutions%20:%20Arts%20Colleges%20in%20Pudukkottai&mncatname=Arts%20Colleges&ftterm=&csell=_cross-sell&oncatid=10106380&abd_btn=Send%20Enquiry&abd_heading=Colleges&isOpenAbd=1&bd=1&cat_b2b_flag=0&searchfrom=lst&thumbnail=', TRUE);
 INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
 VALUES ('00000000-0000-0000-0000-000000000337', 10.3544, 78.847, 'Pudukkottai', 'https://www.google.com/maps/search/?api=1&query=Sri%20Bharathi%20Arts%20%26%20Science%20College%20for%20Women%2C%20Pudukkottai%E2%80%93Aranthangi%20Road%2C%20Kaikurichi%2C%20Pudukkottai%2C%20Tamil%20Nadu%20622303', TRUE);
 
@@ -3682,7 +3696,6 @@ VALUES ('00000000-0000-0000-0000-000000000527', 13.0645, 80.2818, 'Chennai', 'ht
 INSERT INTO colleges (id, college_code, college_name, college_type, city, district, address, established_year, accreditation, affiliation, website_url, is_active)
 VALUES ('00000000-0000-0000-0000-000000000528', 'arts-chennai-loyola', 'Loyola College (Autonomous)', 'Arts & Science', 'Chennai', 'Chennai', 'Sterling Road, Nungambakkam, Near Nungambakkam Railway Station, Chennai, Tamil Nadu 600034', 1925, 'NAAC A++', 'University of Madras', NULL, TRUE);
 INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
-INSERT INTO college_locations (college_id, latitude, longitude, landmark, map_url, verified)
 VALUES ('00000000-0000-0000-0000-000000000528', 13.0601, 80.2407, 'Chennai', 'https://www.google.com/maps/search/?api=1&query=Loyola+College+Nungambakkam+Chennai', TRUE);
 
 -- Seeding Jayam Arts and Science College
@@ -3788,19 +3801,4 @@ INSERT INTO developer_profiles (id, name, bio)
 VALUES ('00000000-0000-0000-0000-000000000001', 'Bala Subbramanian', 'Passionate developer and creator of Thedal.')
 ON CONFLICT (id) DO NOTHING;
 
--- Enable RLS for developer_profiles
-ALTER TABLE developer_profiles ENABLE ROW LEVEL SECURITY;
 
--- Allow public read access to developer profile
-DROP POLICY IF EXISTS "Public profiles are viewable by everyone" ON developer_profiles;
-CREATE POLICY "Public profiles are viewable by everyone" ON developer_profiles
-    FOR SELECT USING (true);
-
--- Allow admins to update the developer profile
-DROP POLICY IF EXISTS "Admins can update developer profiles" ON developer_profiles;
-CREATE POLICY "Admins can update developer profiles" ON developer_profiles
-    FOR ALL USING (
-        EXISTS (
-            SELECT 1 FROM admin_profiles WHERE user_id = auth.uid()
-        )
-    );

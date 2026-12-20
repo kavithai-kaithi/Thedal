@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sparkles, GraduationCap, ArrowRight, Loader2, ArrowLeft, ShieldCheck } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 import { motion } from 'motion/react';
 
 export default function AdminLogin() {
@@ -16,32 +16,17 @@ export default function AdminLogin() {
     setLoading(true);
     setError(null);
 
-    // Bypass with demo credentials if matched (regardless of Supabase status)
-    if (email === 'admin@example.com' && password === 'AdminPassword123!') {
-      localStorage.setItem('mock_user_session', JSON.stringify({ email, role: 'admin', isLoggedIn: true }));
-      setTimeout(() => {
-        setLoading(false);
-        navigate('/admin');
-      }, 800);
-      return;
-    }
-
     try {
-      if (!import.meta.env.VITE_SUPABASE_URL) {
-        localStorage.setItem('mock_user_session', JSON.stringify({ email, role: 'admin', isLoggedIn: true }));
-        setTimeout(() => navigate('/admin'), 800);
-        return;
+      const { user } = await api.login(email.trim().toLowerCase(), password);
+      if (user.role !== 'admin') {
+        await api.logout();
+        throw new Error('This account does not have administrator privileges.');
       }
-
-      // Try logging in with Supabase
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-
-      localStorage.setItem('mock_user_session', JSON.stringify({ email, role: 'admin', isLoggedIn: true }));
+      localStorage.setItem('mock_user_session', JSON.stringify({ email: user.email, role: 'admin', isLoggedIn: true }));
       navigate('/admin');
     } catch (err: any) {
-      console.error("Supabase admin authentication failed:", err.message || err);
-      setError(err.message || "Admin authentication failed. Please verify your credentials.");
+      console.error('Admin authentication failed:', err.message || err);
+      setError(err.message || 'Admin authentication failed. Please verify your credentials.');
     } finally {
       setLoading(false);
     }

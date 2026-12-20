@@ -26,7 +26,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import { useCollegeStore } from './lib/store';
 import ForbiddenPage from './components/ForbiddenPage';
-import { supabase } from './lib/supabase';
+import { api } from './lib/api';
 import { Link } from 'react-router-dom';
 import { Code2 } from 'lucide-react';
 
@@ -37,29 +37,11 @@ function StudentRoute({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     async function checkAuth() {
-      if (!import.meta.env.VITE_SUPABASE_URL) {
-        const session = localStorage.getItem('mock_user_session');
-        if (session) {
-          const parsed = JSON.parse(session);
-          setAuthorized(parsed.role === 'student');
-        } else {
-          setAuthorized(false);
-        }
-        setLoading(false);
-        return;
-      }
-
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) {
+      const { user } = await api.getMe();
+      if (user) {
         setAuthorized(true);
       } else {
-        const localSession = localStorage.getItem('mock_user_session');
-        if (localSession) {
-          const parsed = JSON.parse(localSession);
-          setAuthorized(parsed.role === 'student');
-        } else {
-          setAuthorized(false);
-        }
+        setAuthorized(false);
       }
       setLoading(false);
     }
@@ -85,36 +67,11 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     async function checkAuth() {
-      if (!import.meta.env.VITE_SUPABASE_URL) {
-        const session = localStorage.getItem('mock_user_session');
-        if (session) {
-          const parsed = JSON.parse(session);
-          setAuthorized(parsed.role === 'admin');
-        } else {
-          setAuthorized(false);
-        }
-        setLoading(false);
-        return;
-      }
-
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) {
-        // Query the admin profile to verify the admin role
-        const { data: adminProfile } = await supabase
-          .from('admin_profiles')
-          .select('role')
-          .eq('user_id', session.user.id)
-          .single();
-
-        setAuthorized(adminProfile?.role === 'admin');
+      const { user } = await api.getMe();
+      if (user && user.role === 'admin') {
+        setAuthorized(true);
       } else {
-        const localSession = localStorage.getItem('mock_user_session');
-        if (localSession) {
-          const parsed = JSON.parse(localSession);
-          setAuthorized(parsed.role === 'admin');
-        } else {
-          setAuthorized(false);
-        }
+        setAuthorized(false);
       }
       setLoading(false);
     }

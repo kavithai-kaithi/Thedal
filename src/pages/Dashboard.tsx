@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Search, GraduationCap, Loader2, User, Sun, Moon, Star, History, Sparkles, X } from 'lucide-react';
 import { motion } from 'motion/react';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 import Map from '../components/Map';
 import CollegeSidebar from '../components/CollegeSidebar';
 import { useCollegeStore } from '../lib/store';
@@ -39,33 +39,19 @@ export default function Dashboard() {
         } catch (e) {}
       }
 
-      // 2. Query Supabase session
-      if (import.meta.env.VITE_SUPABASE_URL) {
-        try {
-          const { data: { user } } = await supabase.auth.getUser();
-          if (user) {
-            if (user.user_metadata?.full_name) {
-              name = user.user_metadata.full_name;
-            } else if (user.user_metadata?.name) {
-              name = user.user_metadata.name;
-            } else {
-              // Retrieve profile from student_profiles
-              const { data: profile } = await supabase
-                .from('student_profiles')
-                .select('first_name, last_name')
-                .eq('user_id', user.id)
-                .single();
-              if (profile && profile.first_name) {
-                name = `${profile.first_name} ${profile.last_name || ''}`.trim();
-              } else if (user.email) {
-                const parts = user.email.split('@')[0];
-                name = parts.charAt(0).toUpperCase() + parts.slice(1);
-              }
-            }
+      // 2. Query active session
+      try {
+        const { user, profile } = await api.getMe();
+        if (user) {
+          if (profile && profile.first_name) {
+            name = `${profile.first_name} ${profile.last_name || ''}`.trim();
+          } else if (user.email) {
+            const parts = user.email.split('@')[0];
+            name = parts.charAt(0).toUpperCase() + parts.slice(1);
           }
-        } catch (e) {
-          console.warn("Error fetching user for welcome popup:", e);
         }
+      } catch (e) {
+        console.warn('Error fetching user for welcome popup:', e);
       }
 
       setWelcomeName(name);
@@ -83,15 +69,15 @@ export default function Dashboard() {
     loadWelcomeUser();
   }, []);
 
-  // Load colleges from Supabase when the dashboard mounts
+  // Load colleges when the dashboard mounts
   useEffect(() => {
     loadColleges();
   }, [loadColleges]);
 
   const handleLogout = async () => {
-    if (import.meta.env.VITE_SUPABASE_URL) {
-      await supabase.auth.signOut();
-    }
+    await api.logout();
+    localStorage.removeItem('mock_user_session');
+    sessionStorage.removeItem('has_shown_welcome');
     navigate('/');
   };
 
@@ -138,26 +124,10 @@ export default function Dashboard() {
     historyList = Array.from(new Set([q, ...historyList])).slice(0, 10);
     localStorage.setItem('thedal_search_history', JSON.stringify(historyList));
 
-    if (import.meta.env.VITE_SUPABASE_URL) {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          const { data: profile } = await supabase
-            .from('student_profiles')
-            .select('id')
-            .eq('user_id', user.id)
-            .single();
-
-          if (profile) {
-            await supabase.from('search_history').insert({
-              student_id: profile.id,
-              search_query: q
-            });
-          }
-        }
-      } catch (err) {
-        console.warn("Failed to sync search query to Supabase:", err);
-      }
+    try {
+      await api.addSearchHistory(q);
+    } catch (err) {
+      console.warn('Failed to sync search query:', err);
     }
   };
 

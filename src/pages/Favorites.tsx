@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Star, Trash2, MapPin } from 'lucide-react';
 import { useCollegeStore } from '../lib/store';
 import type { College } from '../lib/store';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 
 export default function Favorites() {
   const navigate = useNavigate();
@@ -22,34 +22,15 @@ export default function Favorites() {
         localStorage.setItem('thedal_favorites', JSON.stringify(localIds));
       }
 
-      if (import.meta.env.VITE_SUPABASE_URL) {
-        try {
-          const { data: { user } } = await supabase.auth.getUser();
-          if (user) {
-            const { data: profile } = await supabase
-              .from('student_profiles')
-              .select('id')
-              .eq('user_id', user.id)
-              .single();
-
-            if (profile) {
-              const { data: dbFavs } = await supabase
-                .from('favorite_colleges')
-                .select('college_id')
-                .eq('student_id', profile.id);
-
-              if (dbFavs && dbFavs.length > 0) {
-                const dbIds = dbFavs.map(f => f.college_id);
-                // merge both lists
-                const merged = Array.from(new Set([...localIds, ...dbIds]));
-                localStorage.setItem('thedal_favorites', JSON.stringify(merged));
-                localIds = merged;
-              }
-            }
-          }
-        } catch (err) {
-          console.warn("Failed to load favorites from Supabase, fallback to local storage:", err);
+      try {
+        const dbIds = await api.getFavorites();
+        if (dbIds && dbIds.length > 0) {
+          const merged = Array.from(new Set([...localIds, ...dbIds]));
+          localStorage.setItem('thedal_favorites', JSON.stringify(merged));
+          localIds = merged;
         }
+      } catch (err) {
+        console.warn('Failed to load favorites, fallback to local storage:', err);
       }
 
       setFavorites(colleges.filter(c => localIds.includes(c.id)));
@@ -63,27 +44,10 @@ export default function Favorites() {
     setFavorites(next);
     localStorage.setItem('thedal_favorites', JSON.stringify(next.map(c => c.id)));
 
-    if (import.meta.env.VITE_SUPABASE_URL) {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          const { data: profile } = await supabase
-            .from('student_profiles')
-            .select('id')
-            .eq('user_id', user.id)
-            .single();
-
-          if (profile) {
-            await supabase
-              .from('favorite_colleges')
-              .delete()
-              .eq('student_id', profile.id)
-              .eq('college_id', id);
-          }
-        }
-      } catch (err) {
-        console.warn("Failed to delete favorite from Supabase:", err);
-      }
+    try {
+      await api.removeFavorite(id);
+    } catch (err) {
+      console.warn('Failed to delete favorite:', err);
     }
   };
 

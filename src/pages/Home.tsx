@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { GraduationCap, Sparkles, MapPin, ArrowRight, LogIn, ShieldAlert, Sun, Moon, Search } from 'lucide-react';
 import { useCollegeStore } from '../lib/store';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -45,10 +45,8 @@ export default function Home() {
       } catch(e) {}
     }
     
-    if (import.meta.env.VITE_SUPABASE_URL) {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) isLoggedIn = true;
-    }
+    const { user } = await api.getMe();
+    if (user) isLoggedIn = true;
 
     if (isLoggedIn) {
       navigate('/dashboard');

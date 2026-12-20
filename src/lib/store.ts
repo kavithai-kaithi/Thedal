@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { supabase } from './supabase';
+import { api } from './api';
 import { DEFAULT_COLLEGES } from './defaultColleges';
 
 import type { College } from './types';
@@ -94,25 +94,9 @@ export const useCollegeStore = create<CollegeState>()(
 
       loadColleges: async () => {
         try {
-          if (!import.meta.env.VITE_SUPABASE_URL) {
-            set({ colleges: ensureCollegeImages(DEFAULT_COLLEGES) });
-            return;
-          }
-          const { data, error } = await supabase
-            .from('colleges')
-            .select(`
-              *,
-              college_locations (
-                latitude,
-                longitude,
-                landmark,
-                map_url
-              )
-            `);
-          if (error) throw error;
+          const data = await api.getColleges();
           if (data && data.length > 0) {
             const dbColleges = data.map(mapDbToCollege);
-            // Match with default colleges via college_code to avoid duplicates
             const dbCodes = new Set(data.map((c: any) => c.college_code).filter(Boolean));
             const extras = DEFAULT_COLLEGES.filter(c => !dbCodes.has(c.id));
             set({ colleges: ensureCollegeImages([...dbColleges, ...extras]) });
@@ -120,7 +104,7 @@ export const useCollegeStore = create<CollegeState>()(
             set({ colleges: ensureCollegeImages(DEFAULT_COLLEGES) });
           }
         } catch (err) {
-          console.warn('Supabase unavailable, loading local college registry default data:', err);
+          console.warn('Server unavailable, loading local college registry default data:', err);
           if (get().colleges.length < DEFAULT_COLLEGES.length) {
             set({ colleges: ensureCollegeImages(DEFAULT_COLLEGES) });
           }
@@ -131,148 +115,36 @@ export const useCollegeStore = create<CollegeState>()(
         const id = crypto.randomUUID();
         const fullCollege = { ...newCol, id };
         try {
-          if (import.meta.env.VITE_SUPABASE_URL) {
-            const collegeDbData = {
-              id,
-              college_code: id,
-              college_name: newCol.name,
-              college_type: newCol.type,
-              address: newCol.address || newCol.location,
-              city: newCol.city || newCol.location.split(',')[0].trim(),
-              district: newCol.district || newCol.location.split(',')[0].trim(),
-              established_year: newCol.established_year || null,
-              accreditation: newCol.accreditation || null,
-              affiliation: newCol.affiliation || null,
-              website_url: newCol.website_url || null,
-              phone: newCol.phone || null,
-              email: newCol.email || null,
-              image_url: newCol.imageUrl || null,
-              is_active: true
-            };
-
-            const locationDbData = {
-              college_id: id,
-              latitude: newCol.lat,
-              longitude: newCol.lng,
-              landmark: newCol.location,
-              map_url: newCol.mapsUrl || '',
-              verified: true
-            };
-
-            const { error: colError } = await supabase.from('colleges').insert(collegeDbData);
-            if (colError) throw colError;
-            const { error: locError } = await supabase.from('college_locations').insert(locationDbData);
-            if (locError) throw locError;
-          }
+          await api.createCollege(fullCollege);
         } catch (err) {
-          console.warn('Offline: college added locally only. Detail:', err);
+          console.warn('Failed to save college:', err);
         }
         set((state) => ({ colleges: ensureCollegeImages([...state.colleges, fullCollege]) }));
       },
 
       updateCollege: async (updatedCol) => {
         try {
-          if (import.meta.env.VITE_SUPABASE_URL) {
-            const collegeDbData = {
-              college_name: updatedCol.name,
-              college_type: updatedCol.type,
-              address: updatedCol.address || updatedCol.location,
-              city: updatedCol.city || updatedCol.location.split(',')[0].trim(),
-              district: updatedCol.district || updatedCol.location.split(',')[0].trim(),
-              established_year: updatedCol.established_year || null,
-              accreditation: updatedCol.accreditation || null,
-              affiliation: updatedCol.affiliation || null,
-              website_url: updatedCol.website_url || null,
-              phone: updatedCol.phone || null,
-              email: updatedCol.email || null,
-              image_url: updatedCol.imageUrl || null
-            };
-
-            const locationDbData = {
-              latitude: updatedCol.lat,
-              longitude: updatedCol.lng,
-              landmark: updatedCol.location,
-              map_url: updatedCol.mapsUrl || ''
-            };
-
-            const { error: colError } = await supabase.from('colleges').update(collegeDbData).eq('id', updatedCol.id);
-            if (colError) throw colError;
-
-            const { error: locError } = await supabase.from('college_locations').upsert({
-              college_id: updatedCol.id,
-              ...locationDbData
-            }, { onConflict: 'college_id' });
-            if (locError) throw locError;
-          }
+          await api.updateCollege(updatedCol.id, updatedCol);
         } catch (err) {
-          console.warn('Offline: college updated locally only. Detail:', err);
+          console.warn('Failed to update college:', err);
         }
         set((state) => ({ colleges: ensureCollegeImages(state.colleges.map((c) => c.id === updatedCol.id ? updatedCol : c)) }));
       },
 
       deleteCollege: async (id) => {
         try {
-          if (import.meta.env.VITE_SUPABASE_URL) {
-            const { error } = await supabase.from('colleges').delete().eq('id', id);
-            if (error) throw error;
-          }
+          await api.deleteCollege(id);
         } catch (err) {
-          console.warn('Offline: college deleted locally only. Detail:', err);
+          console.warn('Failed to delete college:', err);
         }
         set((state) => ({ colleges: state.colleges.filter((c) => c.id !== id) }));
       },
 
       resetColleges: async () => {
         try {
-          if (import.meta.env.VITE_SUPABASE_URL) {
-            const ids = get().colleges.map(c => c.id);
-            if (ids.length > 0) {
-              await supabase.from('colleges').delete().in('id', ids);
-            }
-
-            const collegesDb = DEFAULT_COLLEGES.map(c => {
-              const id = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c.id)
-                ? c.id
-                : crypto.randomUUID();
-              
-              return {
-                id,
-                college_code: c.id,
-                college_name: c.name,
-                college_type: c.type,
-                address: c.address || c.location,
-                city: c.city || c.location.split(',')[0].trim(),
-                district: c.district || c.location.split(',')[0].trim(),
-                established_year: c.established_year || null,
-                accreditation: c.accreditation || null,
-                affiliation: c.affiliation || null,
-                website_url: c.website_url || null,
-                phone: c.phone || null,
-                email: c.email || null,
-                image_url: c.imageUrl || null,
-                is_active: true
-              };
-            });
-
-            const locationsDb = collegesDb.map((col, idx) => {
-              const c = DEFAULT_COLLEGES[idx];
-              return {
-                college_id: col.id,
-                latitude: c.lat,
-                longitude: c.lng,
-                landmark: c.location,
-                map_url: c.mapsUrl || '',
-                verified: true
-              };
-            });
-
-            const { error: colError } = await supabase.from('colleges').insert(collegesDb);
-            if (colError) throw colError;
-            const { error: locError } = await supabase.from('college_locations').insert(locationsDb);
-            if (locError) throw locError;
-          }
+          await api.resetColleges(DEFAULT_COLLEGES);
         } catch (err) {
-          console.warn('Offline: college reset completed locally only. Detail:', err);
+          console.warn('Failed to reset colleges:', err);
         }
         set({ colleges: ensureCollegeImages(DEFAULT_COLLEGES) });
       },

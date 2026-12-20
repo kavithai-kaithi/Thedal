@@ -4,7 +4,7 @@ import { useCollegeStore } from '../lib/store';
 import type { College } from '../lib/store';
 import { GraduationCap, ArrowLeft, Plus, Edit2, Trash2, RotateCcw, AlertTriangle, Save, CheckCircle2, Users, Mail, Code2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -34,14 +34,12 @@ export default function Admin() {
     const fetchStudents = async () => {
       let list: any[] = [];
       
-      // Load Supabase profiles
+      // Load student profiles
       try {
-        if (import.meta.env.VITE_SUPABASE_URL) {
-          const { data } = await supabase.from('student_profiles').select('*');
-          if (data) list = [...data];
-        }
+        const data = await api.getStudents();
+        if (data) list = [...data];
       } catch (err) {
-        console.warn("Failed to load student profiles from Supabase:", err);
+        console.warn('Failed to load student profiles:', err);
       }
 
       // Load mock registered students from localStorage
@@ -113,9 +111,7 @@ export default function Admin() {
         localStorage.removeItem('mock_user_session');
       } else {
         try {
-          if (import.meta.env.VITE_SUPABASE_URL) {
-            await supabase.from('student_profiles').delete().eq('id', id);
-          }
+          await api.deleteStudent(id);
         } catch (e) {
           console.error(e);
         }
