@@ -16,6 +16,7 @@ const SUGGESTIONS = [
 export default function StudentChatBot() {
   const [isOpen, setIsOpen] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
+  const [tooltipDismissed, setTooltipDismissed] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'model',
@@ -30,13 +31,14 @@ export default function StudentChatBot() {
   const location = useLocation();
   const triggerSearch = useCollegeStore(state => state.triggerSearch);
 
-  // Automatically show tooltip on initial load after 3 seconds
+  // Automatically show tooltip on initial load after 3 seconds (unless dismissed)
   useEffect(() => {
+    if (tooltipDismissed) return;
     const timer = setTimeout(() => {
-      if (!isOpen) setShowTooltip(true);
+      if (!isOpen && !tooltipDismissed) setShowTooltip(true);
     }, 3000);
     return () => clearTimeout(timer);
-  }, [isOpen]);
+  }, [isOpen, tooltipDismissed]);
 
   // Scroll to bottom of chat container locally (no window scrolling)
   useEffect(() => {
@@ -112,14 +114,19 @@ export default function StudentChatBot() {
                 >
                   <Sparkles size={12} className="text-yellow-400 animate-pulse" />
                   <span>Need help? Ask Thiravi!</span>
-                  <X 
-                    size={12} 
-                    className="ml-1 text-white/40 hover:text-white transition-colors"
+                  <button
+                    type="button"
+                    aria-label="Close help message"
                     onClick={(e) => {
                       e.stopPropagation();
+                      e.preventDefault();
                       setShowTooltip(false);
+                      setTooltipDismissed(true);
                     }}
-                  />
+                    className="ml-1 p-0.5 rounded-full text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+                  >
+                    <X size={13} />
+                  </button>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -130,7 +137,9 @@ export default function StudentChatBot() {
               exit={{ scale: 0, rotate: 45 }}
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.95 }}
-              onMouseEnter={() => setShowTooltip(true)}
+              onMouseEnter={() => {
+                if (!tooltipDismissed) setShowTooltip(true);
+              }}
               onClick={() => {
                 setIsOpen(true);
                 setShowTooltip(false);

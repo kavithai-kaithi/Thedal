@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Sparkles, MapPin, GraduationCap, ArrowRight, Loader2, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { motion } from 'motion/react';
@@ -308,6 +308,17 @@ export default function Login() {
               {isLogin ? 'Sign up' : 'Sign in'}
             </button>
           </div>
+
+          <p className="mt-4 text-center text-[11px] text-muted-foreground/60">
+            By continuing, you agree to our{' '}
+            <Link to="/terms" className="text-muted-foreground hover:text-white underline">
+              Terms of Service
+            </Link>{' '}
+            and{' '}
+            <Link to="/privacy" className="text-muted-foreground hover:text-white underline">
+              Privacy Policy
+            </Link>.
+          </p>
         </div>
 
         <div className="mt-8 flex items-center justify-center gap-8 text-muted-foreground/60">

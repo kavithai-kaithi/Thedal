@@ -22,6 +22,8 @@ import NotFound from './pages/NotFound';
 import StudentChatBot from './components/StudentChatBot';
 import DeveloperProfile from './pages/DeveloperProfile';
 import AdminDeveloper from './pages/AdminDeveloper';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsOfService from './pages/TermsOfService';
 import { useCollegeStore } from './lib/store';
 import ForbiddenPage from './components/ForbiddenPage';
 import { supabase } from './lib/supabase';
@@ -157,6 +159,10 @@ function App() {
         <Route path="/verify" element={<Verify />} />
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/developer" element={<DeveloperProfile />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsOfService />} />
+        <Route path="/terms-of-service" element={<TermsOfService />} />
 
         {/* Student Protected Routes */}
         <Route path="/dashboard" element={<StudentRoute><Dashboard /></StudentRoute>} />
